@@ -1,0 +1,6 @@
+{
+  "name": "100 Ways to Change a Number",
+  "description": "Autonomous interactive motion specimen showcasing 100 independent ways numbers transition across Light, Dark, and Christmas themes with wave switching.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
