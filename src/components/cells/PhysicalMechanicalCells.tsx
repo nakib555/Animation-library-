@@ -56,7 +56,7 @@ export const Cell74BalanceScale: React.FC = () => {
   const onStep = useCallback(() => {
     setLeftW(prev => stepBoundedWalk(prev, 4, 24));
     setRightW(prev => stepBoundedWalk(prev, 4, 24));
-  }, [leftW, rightW]);
+  }, []);
 
   const loop = useAutonomousLoop({ id: 74, interval: [2100, 3200], onStep });
   const tilt = Math.max(-18, Math.min(18, (rightW - leftW) * 1.4));
@@ -71,18 +71,22 @@ export const Cell74BalanceScale: React.FC = () => {
       onTrigger={() => loop.trigger(true)}
     >
       <svg viewBox="0 0 110 66" style={{ width: 102, height: 60 }} aria-hidden="true">
+        <path d="M 39 16 A 20 20 0 0 1 71 16" fill="none" stroke="var(--line)" strokeWidth="1" strokeDasharray="2 2" />
+        <line x1="55" y1="8" x2="55" y2="15" stroke="var(--accent)" strokeWidth="1.4" />
         <polygon points="55,22 49,58 61,58" fill="var(--muted)" opacity="0.6" />
+        <rect x="44" y="57" width="22" height="3" rx="1.5" fill="var(--ink)" opacity="0.45" />
         <g
           transform={`rotate(${tilt.toFixed(1)} 55 24)`}
           style={{ transition: 'transform calc(0.5s * var(--speed)) cubic-bezier(0.22, 1.25, 0.36, 1)' }}
         >
           <line x1="18" y1="24" x2="92" y2="24" stroke="var(--ink)" strokeWidth="2.8" strokeLinecap="round" />
+          <circle cx="55" cy="24" r="2.6" fill="var(--accent)" />
           <rect x="10" y="28" width="22" height="16" rx="4" fill="var(--dark-card)" />
           <text x="21" y="39.5" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="var(--dark-card-ink)">
             {leftW}
           </text>
           <rect x="78" y="28" width="22" height="16" rx="4" fill="var(--accent)" />
-          <text x="89" y="39.5" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#fff">
+          <text x="89" y="39.5" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="var(--accent-ink)">
             {rightW}
           </text>
         </g>
@@ -185,26 +189,34 @@ export const Cell76SpringCoil: React.FC = () => {
         >
           {val}
         </div>
-        <svg
-          viewBox="0 0 46 28"
-          style={{
-            width: 44,
-            height: 24,
-            transformOrigin: 'bottom center',
-            transform: `scaleY(${scaleY})`,
-            transition: 'transform calc(0.24s * var(--speed)) cubic-bezier(0.34, 1.56, 0.64, 1)'
-          }}
-          aria-hidden="true"
-        >
-          <polyline
-            points="6,2 40,7 6,12 40,17 6,22 40,26"
-            fill="none"
-            stroke="var(--accent)"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <svg viewBox="0 0 10 28" style={{ width: 10, height: 24 }} aria-hidden="true">
+            <line x1="7" y1="3" x2="7" y2="25" stroke="var(--line)" strokeWidth="1" />
+            {[4, 10, 16, 22].map(y => (
+              <line key={y} x1="2" y1={y} x2="7" y2={y} stroke="var(--muted)" strokeWidth="1" strokeOpacity="0.6" />
+            ))}
+          </svg>
+          <svg
+            viewBox="0 0 46 28"
+            style={{
+              width: 44,
+              height: 24,
+              transformOrigin: 'bottom center',
+              transform: `scaleY(${scaleY})`,
+              transition: 'transform calc(0.24s * var(--speed)) cubic-bezier(0.34, 1.56, 0.64, 1)'
+            }}
+            aria-hidden="true"
+          >
+            <polyline
+              points="6,2 40,7 6,12 40,17 6,22 40,26"
+              fill="none"
+              stroke="var(--accent)"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -386,7 +398,7 @@ export const Cell80LiquidBeaker: React.FC = () => {
       onTrigger={() => loop.trigger(true)}
     >
       <div style={{ display: 'inline-flex', alignItems: 'center', gap: 9 }}>
-        <svg viewBox="0 0 44 60" style={{ width: 40, height: 56 }} aria-hidden="true">
+        <svg className="no-svg-trans" viewBox="0 0 44 60" style={{ width: 40, height: 56 }} aria-hidden="true">
           <rect
             x="6"
             y={52 - h}
@@ -505,8 +517,8 @@ export const Cell82LockTumbler: React.FC = () => {
               fontFamily: 'var(--font-mono)',
               fontWeight: 700,
               fontSize: '1.15rem',
-              borderTop: '2px solid rgba(255,255,255,0.08)',
-              borderBottom: '2px solid rgba(0,0,0,0.4)'
+              borderTop: '2px solid var(--line)',
+              borderBottom: '2px solid var(--cell-border)'
             }}
           >
             {d}
@@ -596,10 +608,24 @@ export const Cell84VolumeKnob: React.FC = () => {
       onTrigger={() => loop.trigger(true)}
     >
       <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-        <svg viewBox="0 0 60 60" style={{ width: 52, height: 52 }} aria-hidden="true">
-          <circle cx="30" cy="30" r="22" fill="var(--dark-card)" stroke="var(--cell-border)" strokeWidth="2" />
-          <g transform={`rotate(${angle.toFixed(1)} 30 30)`}>
-            <line x1="30" y1="30" x2="30" y2="12" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" />
+        <svg className="no-svg-trans" viewBox="0 0 64 64" style={{ width: 56, height: 56 }} aria-hidden="true">
+          {Array.from({ length: 11 }, (_, i) => {
+            const rad = ((-225 + (i / 10) * 270) * Math.PI) / 180;
+            const lit = (i / 10) * 100 <= vol;
+            return (
+              <circle
+                key={i}
+                cx={(32 + 27 * Math.cos(rad)).toFixed(1)}
+                cy={(32 + 27 * Math.sin(rad)).toFixed(1)}
+                r="1.8"
+                fill={lit ? 'var(--accent)' : 'var(--dot-off)'}
+              />
+            );
+          })}
+          <circle cx="32" cy="32" r="21" fill="var(--dark-card)" stroke="var(--cell-border)" strokeWidth="1.8" />
+          <circle cx="32" cy="32" r="15" fill="none" stroke="var(--line)" strokeOpacity="0.35" strokeWidth="1" />
+          <g transform={`rotate(${angle.toFixed(1)} 32 32)`}>
+            <line x1="32" y1="32" x2="32" y2="14" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" />
           </g>
         </svg>
         <span className="num-main" style={{ fontSize: '1.2rem' }}>
@@ -631,8 +657,15 @@ export const Cell85SliderFader: React.FC = () => {
       onTrigger={() => loop.trigger(true)}
     >
       <div style={{ display: 'inline-flex', alignItems: 'center', gap: 14 }}>
-        <div className="fader-track">
-          <div className="fader-cap" style={{ top: `${topPct}%` }} />
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: 42 }} aria-hidden="true">
+            {[0, 1, 2, 3, 4].map(t => (
+              <span key={t} style={{ width: t % 2 === 0 ? 7 : 4, height: 1.2, background: 'var(--muted)', opacity: 0.55 }} />
+            ))}
+          </div>
+          <div className="fader-track">
+            <div className="fader-cap" style={{ top: `${topPct}%` }} />
+          </div>
         </div>
         <span className="num-main" style={{ fontSize: '1.3rem' }}>
           {val}
@@ -687,6 +720,16 @@ export const Cell86TypeStrike: React.FC = () => {
         >
           {val}
         </div>
+        <div
+          style={{
+            position: 'absolute',
+            bottom: 8,
+            width: 56,
+            height: 1.5,
+            background: 'var(--line)',
+            opacity: 0.7
+          }}
+        />
         <div
           style={{
             position: 'absolute',

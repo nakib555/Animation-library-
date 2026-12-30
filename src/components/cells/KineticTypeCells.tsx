@@ -38,7 +38,7 @@ export const Cell07MotionBlur: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div className="mblur-box">
+      <div className={`mblur-box${stepKey > 0 ? ' is-moving' : ''}`}>
         {prev !== null && stepKey > 0 && (
           <div key={`out-${stepKey}`} className="num-main mblur-num mblur-out" aria-hidden="true">
             {prev}
@@ -116,8 +116,11 @@ export const Cell09Pop: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div key={popKey} className={`num-main${popKey > 0 ? ' pop-anim' : ''}`}>
-        {val}
+      <div className="pop-wrap">
+        {popKey > 0 && <span key={`ring-${popKey}`} className="pop-ring" aria-hidden="true" />}
+        <div key={popKey} className={`num-main${popKey > 0 ? ' pop-anim' : ''}`}>
+          {val}
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -181,8 +184,11 @@ export const Cell10Retype: React.FC = () => {
       onTrigger={() => loop.trigger(true)}
     >
       <div className="retype-wrap">
-        <span>{text}</span>
-        <span className="retype-cursor" />
+        <span className="retype-prompt" aria-hidden="true">&gt;</span>
+        <span className="retype-slots">
+          <span>{text}</span>
+          <span className="retype-cursor" />
+        </span>
       </div>
     </SpecimenCell>
   );

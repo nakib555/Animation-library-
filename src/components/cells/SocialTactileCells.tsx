@@ -164,7 +164,7 @@ export const Cell27Rating: React.FC = () => {
                 }}
                 aria-label={`Rate ${idx} star${idx > 1 ? 's' : ''}`}
               >
-                <svg viewBox="0 0 24 24" className="star-svg" aria-hidden="true">
+                <svg viewBox="0 0 24 24" className="star-svg no-svg-trans" aria-hidden="true">
                   <defs>
                     <linearGradient id={gradId}>
                       <stop offset={`${fillPct.toFixed(1)}%`} stopColor="var(--accent)" />

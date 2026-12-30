@@ -1,11 +1,8 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useId, useState } from 'react';
 import {
   SpecimenCell } from '../SpecimenCell';
 import { useAutonomousLoop } from '../../hooks/useAutonomousLoop';
-import { pickOther,
-  randInt,
-  stepBoundedWalk
-} from '../../utils/numberMotion';
+import { stepBoundedWalk } from '../../utils/numberMotion';
 
 /* ==================== 126. RADAR SWEEP ==================== */
 export const Cell126RadarSweep: React.FC = () => {
@@ -39,7 +36,7 @@ export const Cell126RadarSweep: React.FC = () => {
       <div className="radar-wrap">
         <svg viewBox="0 0 80 80" width="66" height="66" aria-hidden="true">
           <circle cx="40" cy="40" r="32" fill="var(--dark-card)" stroke="var(--line)" strokeWidth="1.5" />
-          <circle cx="40" cy="40" r="20" fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="1" />
+          <circle cx="40" cy="40" r="20" fill="none" stroke="var(--green)" strokeOpacity="0.28" strokeWidth="1" />
           <g style={{ transform: `rotate(${rot}deg)`, transformOrigin: '40px 40px', transition: `transform ${0.65 * loop.speedMul}s linear` }}>
             <line x1="40" y1="40" x2="40" y2="9" stroke="var(--green)" strokeWidth="2" strokeLinecap="round" />
           </g>
@@ -76,7 +73,12 @@ export const Cell127SeismicGraph: React.FC = () => {
     >
       <div className="fib-wrap" style={{ width: '92%' }}>
         <svg viewBox="0 0 100 48" width="96" height="44" aria-hidden="true">
-          <path d={path} fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinejoin="round" />
+          {[24, 48, 72].map(x => (
+            <line key={x} x1={x} y1="6" x2={x} y2="42" stroke="var(--line)" strokeWidth="0.7" strokeDasharray="2 2" opacity="0.55" />
+          ))}
+          <line x1="4" y1="24" x2="96" y2="24" stroke="var(--muted)" strokeWidth="0.8" opacity="0.45" />
+          <path d={path} fill="none" stroke="var(--accent-soft)" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round" />
+          <path d={path} fill="none" stroke="var(--accent)" strokeWidth="1.9" strokeLinejoin="round" strokeLinecap="round" />
         </svg>
         <span className="gauge-val">{mag.toFixed(1)} M</span>
       </div>
@@ -93,6 +95,7 @@ export const Cell128HeartbeatBPM: React.FC = () => {
   }, []);
 
   const loop = useAutonomousLoop({ id: 128, interval: [1550, 2400], onStep });
+  const peakY = Math.max(4, Math.round(14 - ((bpm - 58) / 66) * 10));
 
   return (
     <SpecimenCell
@@ -105,14 +108,26 @@ export const Cell128HeartbeatBPM: React.FC = () => {
     >
       <div className="fib-wrap">
         <svg viewBox="0 0 100 36" width="94" height="32" aria-hidden="true">
+          {[10, 18, 26].map(y => (
+            <line key={y} x1="4" y1={y} x2="96" y2={y} stroke="var(--line)" strokeWidth="0.6" opacity="0.5" />
+          ))}
           <polyline
-            points="4,22 24,22 32,16 38,26 46,6 54,30 61,20 96,20"
+            points={`4,22 24,22 32,16 38,26 46,${peakY} 54,30 61,20 96,20`}
             fill="none"
-            stroke="var(--accent)"
-            strokeWidth="2.2"
+            stroke="var(--accent-soft)"
+            strokeWidth="5"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
+          <polyline
+            points={`4,22 24,22 32,16 38,26 46,${peakY} 54,30 61,20 96,20`}
+            fill="none"
+            stroke="var(--accent)"
+            strokeWidth="2.1"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx="46" cy={peakY} r="2.2" fill="var(--accent)" />
         </svg>
         <span className="gauge-val">{bpm} BPM</span>
       </div>
@@ -143,10 +158,26 @@ export const Cell129GeigerCPM: React.FC = () => {
       <div className="fib-wrap">
         <svg viewBox="0 0 80 48" width="76" height="44" aria-hidden="true">
           <path d="M 10 42 A 30 30 0 0 1 70 42" fill="none" stroke="var(--track)" strokeWidth="5" strokeLinecap="round" />
+          <path d="M 55 16 A 30 30 0 0 1 70 42" fill="none" stroke="var(--accent)" strokeWidth="5" strokeLinecap="round" opacity="0.4" />
+          {[-55, -28, 0, 28, 55].map(a => {
+            const rad = (a * Math.PI) / 180;
+            return (
+              <line
+                key={a}
+                x1={(40 + 23 * Math.sin(rad)).toFixed(1)}
+                y1={(42 - 23 * Math.cos(rad)).toFixed(1)}
+                x2={(40 + 27 * Math.sin(rad)).toFixed(1)}
+                y2={(42 - 27 * Math.cos(rad)).toFixed(1)}
+                stroke="var(--muted)"
+                strokeWidth="1.1"
+              />
+            );
+          })}
           <g style={{ transform: `rotate(${deg}deg)`, transformOrigin: '40px 42px', transition: 'transform 0.25s ease' }}>
             <line x1="40" y1="42" x2="40" y2="15" stroke="var(--accent)" strokeWidth="2.4" strokeLinecap="round" />
           </g>
-          <circle cx="40" cy="42" r="3.5" fill="var(--ink)" />
+          <circle cx="40" cy="42" r="3.6" fill="var(--ink)" />
+          <circle cx="40" cy="42" r="1.4" fill="var(--cell-bg)" />
         </svg>
         <span className="gauge-val">{cpm} CPM</span>
       </div>
@@ -163,7 +194,9 @@ export const Cell130PhScale: React.FC = () => {
   }, []);
 
   const loop = useAutonomousLoop({ id: 130, interval: [1950, 3050], onStep });
-  const pct = ((ph - 1) / 13) * 100;
+  const pct = ((ph - 1) / 13);
+  const pointerX = 8 + pct * 84;
+  const bandColor = ph < 5.5 ? 'var(--accent)' : ph > 8.5 ? 'var(--accent-2)' : 'var(--green)';
 
   return (
     <SpecimenCell
@@ -174,11 +207,17 @@ export const Cell130PhScale: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div className="math-bar-wrap">
-        <div className="num-main" style={{ fontSize: '1.3rem' }}>pH {ph.toFixed(1)}</div>
-        <div className="ph-track">
-          <div className="ph-marker" style={{ left: `${pct}%` }} />
-        </div>
+      <div className="spec-stack is-compact">
+        <svg viewBox="0 0 100 32" width="96" height="30" className="spec-svg" aria-hidden="true">
+          <rect x="8" y="13" width="28" height="7" rx="3.5" fill="var(--accent)" opacity="0.82" />
+          <rect x="36" y="13" width="28" height="7" fill="var(--green)" opacity="0.82" />
+          <rect x="64" y="13" width="28" height="7" rx="3.5" fill="var(--accent-2)" opacity="0.82" />
+          {[0, 0.25, 0.5, 0.75, 1].map((t, i) => (
+            <line key={i} x1={(8 + t * 84).toFixed(1)} y1="22" x2={(8 + t * 84).toFixed(1)} y2="26" stroke="var(--muted)" strokeWidth="1" />
+          ))}
+          <polygon points={`${pointerX.toFixed(1)},12 ${(pointerX - 4).toFixed(1)},4 ${(pointerX + 4).toFixed(1)},4`} fill={bandColor} stroke="var(--ink)" strokeWidth="0.9" />
+        </svg>
+        <span className="spec-readout" style={{ color: bandColor }}>pH {ph.toFixed(1)}</span>
       </div>
     </SpecimenCell>
   );
@@ -332,6 +371,7 @@ export const Cell134Altimeter: React.FC = () => {
   }, []);
 
   const loop = useAutonomousLoop({ id: 134, interval: [1950, 3050], onStep });
+  const clipId = `horizon-clip-${useId().replace(/:/g, '')}`;
 
   return (
     <SpecimenCell
@@ -342,18 +382,29 @@ export const Cell134Altimeter: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div className="fib-wrap">
-        <div className="horizon-ball" aria-hidden="true">
-          <div
-            className="horizon-sky"
-            style={{
-              transform: `rotate(${pitch}deg)`,
-              transition: `transform ${0.45 * loop.speedMul}s ease`
-            }}
-          />
-          <span className="horizon-wing" />
+      <div className="spec-row" style={{ gap: 10 }}>
+        <svg viewBox="0 0 48 48" width="44" height="44" className="spec-svg" aria-hidden="true">
+          <defs>
+            <clipPath id={clipId}>
+              <circle cx="24" cy="24" r="19" />
+            </clipPath>
+          </defs>
+          <circle cx="24" cy="24" r="20" fill="var(--track)" stroke="var(--ink)" strokeWidth="1.5" />
+          <g clipPath={`url(#${clipId})`}>
+            <g style={{ transform: `rotate(${pitch}deg)`, transformOrigin: '24px 24px', transition: `transform ${0.45 * loop.speedMul}s ease` }}>
+              <rect x="-4" y="-4" width="56" height="28" fill="var(--accent-soft)" />
+              <rect x="-4" y="24" width="56" height="28" fill="var(--track)" />
+              <line x1="0" y1="24" x2="48" y2="24" stroke="var(--ink)" strokeWidth="1.4" />
+              <line x1="16" y1="16" x2="32" y2="16" stroke="var(--muted)" strokeWidth="1" />
+              <line x1="16" y1="32" x2="32" y2="32" stroke="var(--muted)" strokeWidth="1" />
+            </g>
+          </g>
+          <polyline points="11,24 19,24 24,28 29,24 37,24" fill="none" stroke="var(--accent)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <div className="spec-readout-col is-left">
+          <span className="spec-readout is-md">{pitch > 0 ? `+${pitch}°` : `${pitch}°`}</span>
+          <span className="spec-sub">attitude</span>
         </div>
-        <span className="gauge-val">{pitch > 0 ? `+${pitch}°` : `${pitch}°`}</span>
       </div>
     </SpecimenCell>
   );

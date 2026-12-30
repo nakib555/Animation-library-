@@ -168,7 +168,7 @@ export const Sidebar: React.FC = () => {
             <div className="sidebar-brand-text">
               <span className="sidebar-title">1,000 Ways</span>
               <span className="sidebar-count" data-testid="sidebar-match-count">
-                Specimen Index · {filteredEntries.length} / {TOTAL_CELLS}
+                {filteredEntries.length.toLocaleString()} / {TOTAL_CELLS.toLocaleString()} specimens
               </span>
             </div>
           </div>
@@ -241,7 +241,7 @@ export const Sidebar: React.FC = () => {
               <span>Search</span>
               {hasSearch && (
                 <span className="sidebar-tab-count" data-testid="search-tab-count">
-                  {globalSearchMatches.length}
+                  {globalSearchMatches.length.toLocaleString()}
                 </span>
               )}
             </button>
@@ -295,7 +295,9 @@ export const Sidebar: React.FC = () => {
             >
               <span className="sidebar-cat-name">All Specimens</span>
               <span className="sidebar-cat-meta">
-                {hasSearch ? `${globalSearchMatches.length}/${TOTAL_CELLS}` : TOTAL_CELLS}
+                {hasSearch
+                  ? `${globalSearchMatches.length.toLocaleString()}/${TOTAL_CELLS.toLocaleString()}`
+                  : TOTAL_CELLS.toLocaleString()}
               </span>
             </button>
 
@@ -395,8 +397,8 @@ export const Sidebar: React.FC = () => {
             <div className="sidebar-preview-head">
               <span data-testid="search-preview-count">
                 {hasSearch
-                  ? `${globalSearchMatches.length} ${globalSearchMatches.length === 1 ? 'match' : 'matches'} · all live`
-                  : `All ${TOTAL_CELLS} · live preview`}
+                  ? `${globalSearchMatches.length.toLocaleString()} ${globalSearchMatches.length === 1 ? 'match' : 'matches'} · all live`
+                  : `All ${TOTAL_CELLS.toLocaleString()} · live preview`}
               </span>
               {globalSearchMatches.length > 0 && (
                 <span className="sidebar-preview-kbd">↑↓ · Enter</span>

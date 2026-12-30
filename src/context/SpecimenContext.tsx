@@ -633,25 +633,70 @@ const alwaysVisibleSubscribe = (_id: number, cb: (visible: boolean) => void) => 
   return noopUnsubscribe;
 };
 
+const EXCLUDED_READOUT_SELECTOR = [
+  '.flip-group',
+  '.flip-card',
+  '.slot-window',
+  '.slot-reel',
+  '.odo-box',
+  '.droll-wrap',
+  '.c01-wrap',
+  '.c06-wrap',
+  '.mblur-box',
+  '.push-box',
+  '.pop-wrap',
+  '.pop-anim',
+  '.pop-scale',
+  '.retype-wrap',
+  '.stagger-stage',
+  '.bigcount-wrap',
+  '.delta-wrap',
+  '.price-wrap',
+  '.ghost-stage',
+  '.split-reveal-box',
+  '.mirror-wrap',
+  '.wipe-num',
+  '.outline-fill-wrap',
+  '.nixie-tube',
+  '.crt-screen',
+  '.vfd-bezel',
+  '.glitch-slice-wrap',
+  '.reticle-box',
+  '.spot-stage',
+  '.cube-scene',
+  '.tube-sign',
+  '.tunnel-stage',
+  '.tilt-perspective',
+  '.origami-sheet',
+  '.chroma-wrap',
+  '.blinds-box',
+  '.spec-type-stage',
+  '.skew-stage',
+  '.wipe-stage',
+  '.outline-stage',
+  '.woodblock-chop'
+].join(', ');
+
 function animateReadoutCell(el: HTMLElement | undefined | null) {
-  if (!el || el.dataset.readout !== 'true' || typeof el.animate !== 'function') return;
+  if (!el || typeof el.animate !== 'function') return;
+  if (el.querySelector(EXCLUDED_READOUT_SELECTOR)) return;
+
   const host =
-    (el.querySelector('.fib-wrap') as HTMLElement | null) ??
+    (el.querySelector('.fib-wrap, .spec-stack, .spec-row') as HTMLElement | null) ??
     (el.querySelector('.cell-stage-btn') as HTMLElement | null);
   if (!host) return;
 
   const numEl =
-    (host.querySelector('.num-main, .gauge-val') as HTMLElement | null) ??
-    (host.firstElementChild as HTMLElement | null);
+    (host.querySelector('.gauge-val, .spec-readout') as HTMLElement | null) ??
+    (el.dataset.readout === 'true' ? (host.firstElementChild as HTMLElement | null) : null);
   if (numEl && typeof numEl.animate === 'function') {
     numEl.getAnimations?.().forEach(anim => anim.cancel());
     numEl.animate(
       [
-        { transform: 'translateY(5px) scale(0.95)', opacity: 0.62 },
-        { transform: 'translateY(-1px) scale(1.03)', opacity: 1, offset: 0.62 },
-        { transform: 'translateY(0) scale(1)', opacity: 1 }
+        { transform: 'translateY(1.5px)', opacity: 0.78 },
+        { transform: 'translateY(0)', opacity: 1 }
       ],
-      { duration: 360, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
     );
   }
 }

@@ -43,9 +43,11 @@ export const Cell87PieSlice: React.FC = () => {
       onTrigger={() => loop.trigger(true)}
     >
       <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-        <svg viewBox="0 0 80 80" style={{ width: 58, height: 58 }} aria-hidden="true">
+        <svg className="no-svg-trans" viewBox="0 0 80 80" style={{ width: 58, height: 58 }} aria-hidden="true">
+          <circle cx="40" cy="40" r="32" fill="none" stroke="var(--line)" strokeWidth="1" strokeDasharray="3 3" />
           <circle cx="40" cy="40" r="28" fill="var(--track)" />
           <path d={computePieArcPath(pct, 40, 40, 28)} fill="var(--accent)" />
+          <circle cx="40" cy="40" r="5" fill="var(--cell-bg)" stroke="var(--line)" strokeWidth="1" />
         </svg>
         <span className="num-main" style={{ fontSize: '1.2rem' }}>
           {Math.round(pct)}%
@@ -94,7 +96,7 @@ export const Cell88DonutStack: React.FC = () => {
       onTrigger={() => loop.trigger(true)}
     >
       <div style={{ position: 'relative', width: 66, height: 66, display: 'grid', placeItems: 'center' }}>
-        <svg viewBox="0 0 66 66" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', transform: 'rotate(-90deg)' }} aria-hidden="true">
+        <svg className="no-svg-trans" viewBox="0 0 66 66" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', transform: 'rotate(-90deg)' }} aria-hidden="true">
           <circle cx="33" cy="33" r="26" fill="none" stroke="var(--track)" strokeWidth="4.5" />
           <circle cx="33" cy="33" r="26" fill="none" stroke="var(--accent)" strokeWidth="4.5" strokeLinecap="round" strokeDasharray={C_OUTER} strokeDashoffset={C_OUTER * (1 - a / 100)} />
           <circle cx="33" cy="33" r="18" fill="none" stroke="var(--track)" strokeWidth="4.5" />
@@ -480,8 +482,12 @@ export const Cell96SpiralHelix: React.FC = () => {
       onTrigger={() => loop.trigger(true)}
     >
       <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-        <svg viewBox="0 0 60 60" style={{ width: 54, height: 54 }} aria-hidden="true">
+        <svg className="no-svg-trans" viewBox="0 0 60 60" style={{ width: 54, height: 54 }} aria-hidden="true">
+          <circle cx="30" cy="30" r="25" fill="none" stroke="var(--line)" strokeWidth="0.9" strokeDasharray="2 3" />
+          <line x1="6" y1="30" x2="54" y2="30" stroke="var(--line)" strokeWidth="0.7" />
+          <line x1="30" y1="6" x2="30" y2="54" stroke="var(--line)" strokeWidth="0.7" />
           <polyline fill="none" stroke="var(--accent)" strokeWidth="2.4" strokeLinecap="round" points={spiralPts} />
+          <circle cx="30" cy="30" r="2.2" fill="var(--ink)" />
         </svg>
         <span className="num-main" style={{ fontSize: '1.2rem' }}>
           {Math.round(turns)}%
@@ -569,8 +575,12 @@ export const Cell98HarmonicWave: React.FC = () => {
     >
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
         <svg viewBox="0 0 100 44" style={{ width: 96, height: 40 }} aria-hidden="true">
-          <polyline fill="none" stroke="var(--ink)" strokeOpacity="0.4" strokeWidth="1.6" points={pts2} />
-          <polyline fill="none" stroke="var(--accent)" strokeWidth="2.2" points={pts1} />
+          <line x1="4" y1="22" x2="96" y2="22" stroke="var(--line)" strokeWidth="1" strokeDasharray="2 2" />
+          <polyline fill="none" stroke="var(--ink)" strokeOpacity="0.4" strokeWidth="1.6" strokeLinecap="round" points={pts2} />
+          <polyline fill="none" stroke="var(--accent)" strokeWidth="2.2" strokeLinecap="round" points={pts1} />
+          {Array.from({ length: mode + 1 }, (_, k) => (
+            <circle key={k} cx={(4 + (k / mode) * 92).toFixed(1)} cy="22" r="2" fill="var(--ink)" />
+          ))}
         </svg>
         <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.76rem', fontWeight: 700, color: 'var(--ink)' }}>
           n = {mode}

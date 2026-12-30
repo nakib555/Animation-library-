@@ -266,15 +266,18 @@ export const Cell146Metronome: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div className="fib-wrap">
-        <svg viewBox="0 0 60 52" width="52" height="44" aria-hidden="true">
-          <polygon points="16,48 44,48 34,8 26,8" fill="none" stroke="var(--cell-border)" strokeWidth="2" />
-          <g style={{ transform: `rotate(${swing}deg)`, transformOrigin: '30px 44px', transition: `transform ${0.32 * loop.speedMul}s ease-in-out` }}>
-            <line x1="30" y1="44" x2="30" y2="10" stroke="var(--accent)" strokeWidth="2.4" strokeLinecap="round" />
-            <rect x="26" y="18" width="8" height="6" rx="1.5" fill="var(--ink)" />
+      <div className="spec-stack">
+        <svg className="spec-svg" viewBox="0 0 64 52" width="60" height="44" aria-hidden="true">
+          <polygon points="18,48 46,48 36,8 28,8" fill="var(--track)" fillOpacity="0.35" stroke="var(--cell-border)" strokeWidth="1.8" strokeLinejoin="round" />
+          <line x1="25" y1="20" x2="39" y2="20" stroke="var(--line)" strokeWidth="1" />
+          <line x1="23" y1="30" x2="41" y2="30" stroke="var(--line)" strokeWidth="1" />
+          <g style={{ transform: `rotate(${swing}deg)`, transformOrigin: '32px 44px', transition: `transform ${0.32 * loop.speedMul}s ease-in-out` }}>
+            <line x1="32" y1="44" x2="32" y2="10" stroke="var(--accent)" strokeWidth="2.4" strokeLinecap="round" />
+            <rect x="28" y="18" width="8" height="6" rx="1.5" fill="var(--ink)" />
           </g>
+          <circle cx="32" cy="44" r="2.5" fill="var(--ink)" />
         </svg>
-        <span className="gauge-val">{bpm} BPM</span>
+        <span className="spec-readout">{bpm} BPM</span>
       </div>
     </SpecimenCell>
   );
@@ -300,18 +303,24 @@ export const Cell147KitchenScale: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div className="fib-wrap">
-        <svg viewBox="0 0 64 44" width="60" height="40" aria-hidden="true">
-          <line x1="14" y1={10 + drop} x2="50" y2={10 + drop} stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />
+      <div className="spec-stack">
+        <svg className="spec-svg" viewBox="0 0 68 44" width="64" height="40" aria-hidden="true">
+          <line x1="6" y1="10" x2="6" y2="38" stroke="var(--line)" strokeWidth="1" />
+          {[12, 20, 28, 36].map(y => (
+            <line key={y} x1="6" y1={y} x2="10" y2={y} stroke="var(--muted)" strokeWidth="1" strokeOpacity="0.6" />
+          ))}
+          <line x1="16" y1={10 + drop} x2="54" y2={10 + drop} stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />
           <polyline
-            points={`32,${10 + drop} 26,${16 + drop * 0.7} 38,${23 + drop * 0.4} 26,${30 + drop * 0.2} 32,38`}
+            points={`35,${10 + drop} 29,${16 + drop * 0.7} 41,${23 + drop * 0.4} 29,${30 + drop * 0.2} 35,38`}
             fill="none"
             stroke="var(--accent)"
             strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
-          <line x1="18" y1="40" x2="46" y2="40" stroke="var(--muted)" strokeWidth="2.5" strokeLinecap="round" />
+          <line x1="20" y1="40" x2="50" y2="40" stroke="var(--muted)" strokeWidth="2.5" strokeLinecap="round" />
         </svg>
-        <span className="gauge-val">{grams} g</span>
+        <span className="spec-readout">{grams} g</span>
       </div>
     </SpecimenCell>
   );

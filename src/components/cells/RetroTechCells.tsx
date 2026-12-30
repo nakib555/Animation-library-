@@ -257,12 +257,27 @@ export const Cell54HexCounter: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div style={{ textAlign: 'center' }}>
+      <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5 }}>
         <div className="num-main" style={{ fontFamily: 'var(--font-mono)' }}>
           <span style={{ color: 'var(--accent)', fontSize: '0.72em' }}>0x</span>
           {hex}
         </div>
-        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--muted)', marginTop: 4 }}>
+        <div style={{ display: 'flex', gap: 4, alignItems: 'center' }} aria-hidden="true">
+          {toBinaryBits(val, 8).map((b, i) => (
+            <span
+              key={i}
+              style={{
+                width: 5,
+                height: 5,
+                borderRadius: 1,
+                marginRight: i === 3 ? 3 : 0,
+                background: b ? (i < 4 ? 'var(--accent)' : 'var(--ink)') : 'var(--track)',
+                transition: 'background-color 0.18s ease'
+              }}
+            />
+          ))}
+        </div>
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.66rem', color: 'var(--muted)' }}>
           dec {val}
         </div>
       </div>
@@ -289,9 +304,11 @@ export const Cell55RomanNumeral: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div style={{ textAlign: 'center' }}>
+      <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+        <span style={{ width: 64, height: 1.5, background: 'var(--line)' }} aria-hidden="true" />
         <div className="roman-num">{toRomanNumeral(val)}</div>
-        <div className="roman-sub">{val}</div>
+        <span style={{ width: 64, height: 1.5, background: 'var(--line)' }} aria-hidden="true" />
+        <div className="roman-sub">№ {val}</div>
       </div>
     </SpecimenCell>
   );
@@ -525,12 +542,22 @@ export const Cell60WaveformScope: React.FC = () => {
       onTrigger={() => loop.trigger(true)}
     >
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, width: '100%' }}>
-        <svg viewBox="0 0 104 48" style={{ width: 106, maxWidth: '94%', height: 46 }} aria-hidden="true">
-          <line x1="4" y1="24" x2="100" y2="24" stroke="var(--track)" strokeWidth="1" />
+        <svg className="no-svg-trans" viewBox="0 0 104 48" style={{ width: 106, maxWidth: '94%', height: 46 }} aria-hidden="true">
+          <rect x="2" y="2" width="100" height="44" rx="5" fill="var(--control-track)" stroke="var(--line)" strokeWidth="0.9" />
+          <line x1="52" y1="3" x2="52" y2="45" stroke="var(--line)" strokeWidth="0.7" strokeDasharray="2 2" />
+          <line x1="4" y1="24" x2="100" y2="24" stroke="var(--line)" strokeWidth="0.8" />
+          <polyline
+            fill="none"
+            stroke="var(--accent-soft)"
+            strokeWidth="5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            points={pts}
+          />
           <polyline
             fill="none"
             stroke="var(--accent)"
-            strokeWidth="2.2"
+            strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
             points={pts}

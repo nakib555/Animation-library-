@@ -4,7 +4,6 @@ import {
 import { useAutonomousLoop,
   useRafAnimation } from '../../hooks/useAutonomousLoop';
 import { easeOutCubic,
-  pickOther,
   stepBoundedWalk
 } from '../../utils/numberMotion';
 
@@ -88,10 +87,23 @@ export const Cell62Thermometer: React.FC = () => {
       onTrigger={() => loop.trigger(true)}
     >
       <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-        <svg viewBox="0 0 28 66" style={{ width: 26, height: 62 }} aria-hidden="true">
-          <rect x="10" y="5" width="8" height="44" rx="4" fill="var(--track)" stroke="var(--cell-border)" strokeWidth="1.2" />
-          <rect x="12" y={46 - fillH} width="4" height={fillH + 4} rx="2" fill="var(--accent)" />
-          <circle cx="14" cy="52" r="8" fill="var(--accent)" stroke="var(--cell-border)" strokeWidth="1.2" />
+        <svg className="no-svg-trans" viewBox="0 0 34 66" style={{ width: 32, height: 62 }} aria-hidden="true">
+          <rect x="12" y="5" width="8" height="44" rx="4" fill="var(--track)" stroke="var(--cell-border)" strokeWidth="1.2" />
+          {[12, 20, 28, 36, 42].map((y, i) => (
+            <line
+              key={i}
+              x1="4"
+              y1={y}
+              x2={i % 2 === 0 ? 10 : 8}
+              y2={y}
+              stroke="var(--muted)"
+              strokeWidth={i % 2 === 0 ? '1.3' : '1'}
+              strokeOpacity="0.7"
+            />
+          ))}
+          <rect x="14" y={46 - fillH} width="4" height={fillH + 4} rx="2" fill="var(--accent)" />
+          <circle cx="16" cy="52" r="8" fill="var(--accent)" stroke="var(--cell-border)" strokeWidth="1.2" />
+          <circle cx="14.5" cy="50.5" r="2.2" fill="var(--cell-bg)" fillOpacity="0.45" />
         </svg>
         <div className="num-main" style={{ fontSize: '1.35rem' }}>
           {Math.round(temp)}°
@@ -130,14 +142,32 @@ export const Cell63CompassBearing: React.FC = () => {
       onTrigger={() => loop.trigger(true)}
     >
       <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-        <svg viewBox="0 0 60 60" style={{ width: 52, height: 52 }} aria-hidden="true">
+        <svg className="no-svg-trans" viewBox="0 0 60 60" style={{ width: 52, height: 52 }} aria-hidden="true">
           <circle cx="30" cy="30" r="26" fill="none" stroke="var(--cell-border)" strokeWidth="2" />
-          <text x="30" y="12" textAnchor="middle" fontSize="7" fontWeight="700" fill="var(--muted)">N</text>
-          <g transform={`rotate(${deg.toFixed(1)} 30 30)`}>
-            <polygon points="30,11 34,30 26,30" fill="var(--accent)" />
-            <polygon points="30,49 34,30 26,30" fill="var(--muted)" opacity="0.55" />
+          <circle cx="30" cy="30" r="21" fill="none" stroke="var(--line)" strokeWidth="0.9" strokeDasharray="2 3" />
+          <g stroke="var(--muted)" strokeOpacity="0.65" strokeWidth="1.1">
+            {Array.from({ length: 8 }, (_, i) => {
+              const a = (i * Math.PI) / 4;
+              return (
+                <line
+                  key={i}
+                  x1={(30 + 23 * Math.cos(a)).toFixed(1)}
+                  y1={(30 + 23 * Math.sin(a)).toFixed(1)}
+                  x2={(30 + 25.5 * Math.cos(a)).toFixed(1)}
+                  y2={(30 + 25.5 * Math.sin(a)).toFixed(1)}
+                />
+              );
+            })}
           </g>
-          <circle cx="30" cy="30" r="2.6" fill="var(--ink)" />
+          <text x="30" y="12" textAnchor="middle" fontSize="6.5" fontWeight="800" fill="var(--accent)">N</text>
+          <text x="48" y="32.2" textAnchor="middle" fontSize="5.5" fontWeight="700" fill="var(--muted)">E</text>
+          <text x="30" y="51" textAnchor="middle" fontSize="5.5" fontWeight="700" fill="var(--muted)">S</text>
+          <text x="12" y="32.2" textAnchor="middle" fontSize="5.5" fontWeight="700" fill="var(--muted)">W</text>
+          <g transform={`rotate(${deg.toFixed(1)} 30 30)`}>
+            <polygon points="30,13 33.8,30 26.2,30" fill="var(--accent)" />
+            <polygon points="30,47 33.8,30 26.2,30" fill="var(--muted)" opacity="0.5" />
+          </g>
+          <circle cx="30" cy="30" r="2.8" fill="var(--ink)" />
         </svg>
         <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.92rem', fontWeight: 700, color: 'var(--ink)' }}>
           {String(Math.round(deg)).padStart(3, '0')}°
@@ -178,7 +208,7 @@ export const Cell64BatteryCharge: React.FC = () => {
       onTrigger={() => loop.trigger(true)}
     >
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-        <svg viewBox="0 0 74 34" style={{ width: 68, height: 32 }} aria-hidden="true">
+        <svg className="no-svg-trans" viewBox="0 0 74 34" style={{ width: 68, height: 32 }} aria-hidden="true">
           <rect x="4" y="4" width="60" height="26" rx="5" fill="none" stroke="var(--ink)" strokeWidth="2.2" />
           <rect x="66" y="11" width="4" height="12" rx="1.5" fill="var(--ink)" />
           <rect
@@ -361,7 +391,7 @@ export const Cell68Speedometer: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <svg viewBox="0 0 84 72" style={{ width: 78, height: 68 }} aria-hidden="true">
+      <svg className="no-svg-trans" viewBox="0 0 84 72" style={{ width: 78, height: 68 }} aria-hidden="true">
         <path
           d="M 14 54 A 32 32 0 1 1 70 54"
           fill="none"
@@ -369,10 +399,34 @@ export const Cell68Speedometer: React.FC = () => {
           strokeWidth="5"
           strokeLinecap="round"
         />
-        <g transform={`rotate(${angle.toFixed(1)} 42 40)`}>
-          <line x1="42" y1="40" x2="42" y2="15" stroke="var(--accent)" strokeWidth="2.5" strokeLinecap="round" />
+        <path
+          d="M 14 54 A 32 32 0 1 1 70 54"
+          fill="none"
+          stroke="var(--accent)"
+          strokeWidth="5"
+          strokeLinecap="round"
+          strokeDasharray="134"
+          strokeDashoffset={(134 * (1 - Math.min(1, mph / 140))).toFixed(1)}
+          strokeOpacity="0.85"
+        />
+        <g stroke="var(--muted)" strokeOpacity="0.65" strokeWidth="1.2">
+          {Array.from({ length: 9 }, (_, i) => {
+            const rad = ((-210 + (i / 8) * 240) * Math.PI) / 180;
+            return (
+              <line
+                key={i}
+                x1={(42 + 23 * Math.cos(rad)).toFixed(1)}
+                y1={(40 + 23 * Math.sin(rad)).toFixed(1)}
+                x2={(42 + 27 * Math.cos(rad)).toFixed(1)}
+                y2={(40 + 27 * Math.sin(rad)).toFixed(1)}
+              />
+            );
+          })}
         </g>
-        <circle cx="42" cy="40" r="3.5" fill="var(--ink)" />
+        <g transform={`rotate(${angle.toFixed(1)} 42 40)`}>
+          <line x1="42" y1="40" x2="42" y2="15" stroke="var(--ink)" strokeWidth="2.5" strokeLinecap="round" />
+        </g>
+        <circle cx="42" cy="40" r="3.6" fill="var(--accent)" />
         <text x="42" y="64" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="var(--ink)" fontFamily="var(--font-mono)">
           {Math.round(mph)} km/h
         </text>
@@ -412,7 +466,7 @@ export const Cell69DepthSonar: React.FC = () => {
       onTrigger={() => loop.trigger(true)}
     >
       <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-        <svg viewBox="0 0 60 60" style={{ width: 52, height: 52 }} aria-hidden="true">
+        <svg className="no-svg-trans" viewBox="0 0 60 60" style={{ width: 52, height: 52 }} aria-hidden="true">
           <circle cx="30" cy="30" r="26" fill="var(--dark-card)" stroke="var(--cell-border)" strokeWidth="1.5" />
           <circle cx="30" cy="30" r="17" fill="none" stroke="var(--green)" strokeOpacity="0.35" strokeWidth="1" />
           <circle cx="30" cy="30" r="9" fill="none" stroke="var(--green)" strokeOpacity="0.35" strokeWidth="1" />
@@ -459,12 +513,27 @@ export const Cell70PressureDial: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <svg viewBox="0 0 74 70" style={{ width: 68, height: 64 }} aria-hidden="true">
+      <svg className="no-svg-trans" viewBox="0 0 74 70" style={{ width: 68, height: 64 }} aria-hidden="true">
         <circle cx="37" cy="35" r="26" fill="var(--track)" stroke="var(--ink)" strokeWidth="2.2" />
-        <g transform={`rotate(${angle.toFixed(1)} 37 35)`}>
-          <line x1="37" y1="35" x2="37" y2="14" stroke="var(--accent)" strokeWidth="2.2" strokeLinecap="round" />
+        <g stroke="var(--muted)" strokeOpacity="0.65" strokeWidth="1.2">
+          {Array.from({ length: 9 }, (_, i) => {
+            const rad = ((-200 + (i / 8) * 220) * Math.PI) / 180;
+            return (
+              <line
+                key={i}
+                x1={(37 + 19 * Math.cos(rad)).toFixed(1)}
+                y1={(35 + 19 * Math.sin(rad)).toFixed(1)}
+                x2={(37 + 23.5 * Math.cos(rad)).toFixed(1)}
+                y2={(35 + 23.5 * Math.sin(rad)).toFixed(1)}
+                stroke={i >= 7 ? 'var(--accent)' : undefined}
+              />
+            );
+          })}
         </g>
-        <circle cx="37" cy="35" r="3" fill="var(--ink)" />
+        <g transform={`rotate(${angle.toFixed(1)} 37 35)`}>
+          <line x1="37" y1="35" x2="37" y2="14" stroke="var(--accent)" strokeWidth="2.3" strokeLinecap="round" />
+        </g>
+        <circle cx="37" cy="35" r="3.2" fill="var(--ink)" />
         <text x="37" y="54" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="var(--ink)" fontFamily="var(--font-mono)">
           {Math.round(psi)} PSI
         </text>
@@ -508,15 +577,31 @@ export const Cell71ClockHands: React.FC = () => {
       onTrigger={() => loop.trigger(true)}
     >
       <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-        <svg viewBox="0 0 60 60" style={{ width: 50, height: 50 }} aria-hidden="true">
+        <svg className="no-svg-trans" viewBox="0 0 60 60" style={{ width: 50, height: 50 }} aria-hidden="true">
           <circle cx="30" cy="30" r="25" fill="none" stroke="var(--ink)" strokeWidth="2.2" />
+          <g stroke="var(--muted)" strokeOpacity="0.65" strokeWidth="1.2">
+            {Array.from({ length: 12 }, (_, i) => {
+              const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+              const major = i % 3 === 0;
+              return (
+                <line
+                  key={i}
+                  x1={(30 + (major ? 19 : 21) * Math.cos(a)).toFixed(1)}
+                  y1={(30 + (major ? 19 : 21) * Math.sin(a)).toFixed(1)}
+                  x2={(30 + 23.5 * Math.cos(a)).toFixed(1)}
+                  y2={(30 + 23.5 * Math.sin(a)).toFixed(1)}
+                  strokeWidth={major ? '1.6' : '1'}
+                />
+              );
+            })}
+          </g>
           <g transform={`rotate(${hourDeg.toFixed(1)} 30 30)`}>
             <line x1="30" y1="30" x2="30" y2="16" stroke="var(--ink)" strokeWidth="2.8" strokeLinecap="round" />
           </g>
           <g transform={`rotate(${minDeg.toFixed(1)} 30 30)`}>
             <line x1="30" y1="30" x2="30" y2="11" stroke="var(--accent)" strokeWidth="1.8" strokeLinecap="round" />
           </g>
-          <circle cx="30" cy="30" r="2.2" fill="var(--ink)" />
+          <circle cx="30" cy="30" r="2.4" fill="var(--ink)" />
         </svg>
         <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.86rem', fontWeight: 700, color: 'var(--ink)' }}>
           {String(h).padStart(2, '0')}:{String(m).padStart(2, '0')}
@@ -560,8 +645,14 @@ export const Cell72VernierCaliper: React.FC = () => {
         <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.96rem', fontWeight: 700, color: 'var(--ink)' }}>
           {mm.toFixed(1)} <small style={{ color: 'var(--muted)', fontSize: '0.68rem' }}>mm</small>
         </span>
-        <svg viewBox="0 0 100 32" style={{ width: 96, height: 30 }} aria-hidden="true">
+        <svg className="no-svg-trans" viewBox="0 0 100 32" style={{ width: 96, height: 30 }} aria-hidden="true">
           <rect x="6" y="8" width="88" height="7" rx="1.5" fill="var(--track)" stroke="var(--cell-border)" strokeWidth="1" />
+          <g stroke="var(--muted)" strokeOpacity="0.65" strokeWidth="0.9">
+            {Array.from({ length: 14 }, (_, i) => {
+              const x = 14 + i * 5.8;
+              return <line key={i} x1={x.toFixed(1)} y1="8" x2={x.toFixed(1)} y2={i % 5 === 0 ? '13.5' : '11.5'} />;
+            })}
+          </g>
           <path d="M 6 4 L 12 4 L 12 28 L 6 20 Z" fill="var(--ink)" />
           <g transform={`translate(${jawX.toFixed(1)}, 0)`}>
             <rect x="-4" y="6" width="18" height="11" rx="1.5" fill="var(--accent)" />

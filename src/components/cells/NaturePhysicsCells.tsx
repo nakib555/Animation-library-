@@ -3,7 +3,6 @@ import {
   SpecimenCell } from '../SpecimenCell';
 import { useAutonomousLoop } from '../../hooks/useAutonomousLoop';
 import { computePolygonPoints,
-  pickOther,
   randInt,
   stepBoundedWalk
 } from '../../utils/numberMotion';
@@ -77,16 +76,23 @@ export const Cell177TideGauge: React.FC = () => {
     >
       <div className="fib-wrap">
         <svg viewBox="0 0 88 48" width="84" height="42" aria-hidden="true">
+          <line x1="6" y1="8" x2="6" y2="44" stroke="var(--muted)" strokeWidth="1.2" />
+          {[12, 22, 32, 42].map(ty => (
+            <line key={ty} x1="4" y1={ty} x2="9" y2={ty} stroke="var(--muted)" strokeWidth="1" />
+          ))}
+          <line x1="10" y1="26" x2="84" y2="26" stroke="var(--line)" strokeWidth="0.9" strokeDasharray="2 2" />
           <path
-            d={`M 4 ${y} Q 25 ${y - 6} 44 ${y} T 84 ${y} L 84 48 L 4 48 Z`}
+            d={`M 10 ${y} Q 29 ${y - 6} 47 ${y} T 84 ${y} L 84 48 L 10 48 Z`}
             fill="var(--accent-soft)"
           />
           <path
-            d={`M 4 ${y} Q 25 ${y - 6} 44 ${y} T 84 ${y}`}
+            d={`M 10 ${y} Q 29 ${y - 6} 47 ${y} T 84 ${y}`}
             fill="none"
             stroke="var(--accent)"
             strokeWidth="2"
+            strokeLinecap="round"
           />
+          <circle cx="10" cy={y} r="2.2" fill="var(--accent)" />
         </svg>
         <span className="gauge-val">{meters.toFixed(1)} m</span>
       </div>
@@ -191,13 +197,15 @@ export const Cell180PrismNm: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div className="fib-wrap">
-        <div
-          className="prism-band"
-          style={{ background: `hsl(${hue}, 82%, 56%)` }}
-          aria-hidden="true"
-        />
-        <span className="gauge-val">{nm} nm</span>
+      <div className="spec-stack is-compact">
+        <svg viewBox="0 0 92 40" width="88" height="36" className="spec-svg" aria-hidden="true">
+          <line x1="6" y1="24" x2="32" y2="20" stroke="var(--ink)" strokeWidth="2" strokeLinecap="round" />
+          <polygon points="44,6 28,34 60,34" fill="var(--accent-soft)" stroke="var(--ink)" strokeWidth="1.4" strokeLinejoin="round" />
+          <line x1="52" y1="20" x2="86" y2="12" stroke="var(--muted)" strokeWidth="1.1" opacity="0.45" />
+          <line x1="54" y1="22" x2="86" y2="22" stroke={`hsl(${hue}, 82%, 52%)`} strokeWidth="3.2" strokeLinecap="round" />
+          <line x1="56" y1="25" x2="86" y2="32" stroke="var(--muted)" strokeWidth="1.1" opacity="0.45" />
+        </svg>
+        <span className="spec-readout" style={{ color: `hsl(${hue}, 76%, 44%)` }}>{nm} nm</span>
       </div>
     </SpecimenCell>
   );
@@ -257,14 +265,23 @@ export const Cell182NewtonCradle: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div className="fib-wrap">
-        <div className="cradle-row" aria-hidden="true">
-          <span className={`cradle-ball${swingLeft ? ' out-l' : ''}`} />
-          <span className="cradle-ball" />
-          <span className="cradle-ball" />
-          <span className={`cradle-ball${!swingLeft ? ' out-r' : ''}`} />
-        </div>
-        <span className="gauge-val">{clicks} hits</span>
+      <div className="spec-stack is-compact">
+        <svg viewBox="0 0 88 38" width="84" height="34" className="spec-svg" aria-hidden="true">
+          <line x1="16" y1="5" x2="72" y2="5" stroke="var(--ink)" strokeWidth="2.2" strokeLinecap="round" />
+          <g style={{ transform: `rotate(${swingLeft ? 26 : 0}deg)`, transformOrigin: '28px 5px', transition: `transform ${0.28 * loop.speedMul}s ease-out` }}>
+            <line x1="28" y1="5" x2="28" y2="27" stroke="var(--muted)" strokeWidth="1" />
+            <circle cx="28" cy="30" r="4.5" fill={swingLeft ? 'var(--accent)' : 'var(--ink)'} />
+          </g>
+          <line x1="39" y1="5" x2="39" y2="27" stroke="var(--muted)" strokeWidth="1" />
+          <circle cx="39" cy="30" r="4.5" fill="var(--ink)" />
+          <line x1="49" y1="5" x2="49" y2="27" stroke="var(--muted)" strokeWidth="1" />
+          <circle cx="49" cy="30" r="4.5" fill="var(--ink)" />
+          <g style={{ transform: `rotate(${!swingLeft ? -26 : 0}deg)`, transformOrigin: '60px 5px', transition: `transform ${0.28 * loop.speedMul}s ease-out` }}>
+            <line x1="60" y1="5" x2="60" y2="27" stroke="var(--muted)" strokeWidth="1" />
+            <circle cx="60" cy="30" r="4.5" fill={!swingLeft ? 'var(--accent)' : 'var(--ink)'} />
+          </g>
+        </svg>
+        <span className="spec-readout">{clicks} hits</span>
       </div>
     </SpecimenCell>
   );
@@ -316,6 +333,7 @@ export const Cell184ThermalGlow: React.FC = () => {
 
   const loop = useAutonomousLoop({ id: 184, interval: [1850, 2950], onStep });
   const ratio = Math.min(1, degC / 1000);
+  const billetFill = `hsl(${Math.round(8 + ratio * 34)}, ${Math.round(42 + ratio * 48)}%, ${Math.round(26 + ratio * 30)}%)`;
 
   return (
     <SpecimenCell
@@ -326,13 +344,15 @@ export const Cell184ThermalGlow: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div
-        className="thermal-ingot"
-        style={{
-          background: `color-mix(in srgb, var(--accent) ${Math.round(ratio * 100)}%, var(--dark-card))`
-        }}
-      >
-        <span>{degC}°C</span>
+      <div className="spec-stack is-compact">
+        <svg viewBox="0 0 88 38" width="84" height="36" className="spec-svg" aria-hidden="true">
+          <rect x="8" y="6" width="72" height="26" rx="6" fill={billetFill} stroke="var(--ink)" strokeWidth="1.4" />
+          <rect x="13" y="10" width="62" height="4" rx="2" fill="var(--cell-bg)" fillOpacity={0.18 + ratio * 0.28} />
+          <text x="44" y="26.5" textAnchor="middle" fontSize="11.5" fontWeight="800" fontFamily="var(--font-mono)" fill="var(--dark-card-ink)">
+            {degC}°C
+          </text>
+        </svg>
+        <span className="spec-sub">{degC >= 700 ? 'incandescent' : degC >= 400 ? 'cherry red' : 'tempering'}</span>
       </div>
     </SpecimenCell>
   );
@@ -425,8 +445,10 @@ export const Cell187SolarAngle: React.FC = () => {
       <div className="fib-wrap">
         <svg viewBox="0 0 88 46" width="84" height="42" aria-hidden="true">
           <line x1="8" y1="40" x2="80" y2="40" stroke="var(--line)" strokeWidth="1.8" />
+          <line x1="44" y1="40" x2={sx.toFixed(1)} y2={sy.toFixed(1)} stroke="var(--accent-2)" strokeWidth="1" strokeDasharray="2 2" opacity="0.7" />
           <path d="M 16 40 A 28 28 0 0 1 72 40" fill="none" stroke="var(--track)" strokeDasharray="3 3" strokeWidth="1.5" />
-          <circle cx={sx.toFixed(1)} cy={sy.toFixed(1)} r="5" fill="var(--accent-2)" />
+          <circle cx={sx.toFixed(1)} cy={sy.toFixed(1)} r="8.5" fill="var(--accent-soft)" />
+          <circle cx={sx.toFixed(1)} cy={sy.toFixed(1)} r="4.8" fill="var(--accent-2)" />
         </svg>
         <span className="gauge-val">{deg}°</span>
       </div>
@@ -443,6 +465,7 @@ export const Cell188SoundEcho: React.FC = () => {
   }, []);
 
   const loop = useAutonomousLoop({ id: 188, interval: [1850, 2900], onStep });
+  const span = 12 + ((meters - 120) / 560) * 28;
 
   return (
     <SpecimenCell
@@ -455,10 +478,12 @@ export const Cell188SoundEcho: React.FC = () => {
     >
       <div className="fib-wrap">
         <svg viewBox="0 0 80 42" width="76" height="38" aria-hidden="true">
-          <circle cx="18" cy="21" r="4" fill="var(--ink)" />
+          <line x1="18" y1="21" x2={Math.round(28 + span)} y2="21" stroke="var(--line)" strokeWidth="1" strokeDasharray="2 2" />
+          <circle cx="18" cy="21" r="4.2" fill="var(--ink)" />
           <path d="M 28 13 A 12 12 0 0 1 28 29" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" />
           <path d="M 38 8 A 20 20 0 0 1 38 34" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" opacity="0.65" />
           <path d="M 48 4 A 28 28 0 0 1 48 38" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" opacity="0.35" />
+          <line x1={Math.round(28 + span)} y1="10" x2={Math.round(28 + span)} y2="32" stroke="var(--accent-2)" strokeWidth="2" strokeLinecap="round" />
         </svg>
         <span className="gauge-val">{meters} m</span>
       </div>

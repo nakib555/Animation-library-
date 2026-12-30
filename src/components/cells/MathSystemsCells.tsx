@@ -5,7 +5,6 @@ import { useAutonomousLoop } from '../../hooks/useAutonomousLoop';
 import {
   computeFactorial,
   isPrimeNumber,
-  pickOther,
   randInt,
   toMayanGlyph,
   stepBoundedWalk
@@ -110,9 +109,28 @@ export const Cell115ScientificExp: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div className="sci-readout">
-        <span>{mantissa.toFixed(1)} × 10</span>
-        <sup className="sci-exp">{exp}</sup>
+      <div className="spec-stack is-compact">
+        <div className="sci-readout">
+          <span>{mantissa.toFixed(1)} × 10</span>
+          <sup className="sci-exp">{exp}</sup>
+        </div>
+        <svg viewBox="0 0 88 20" width="84" height="18" className="spec-svg" aria-hidden="true">
+          <line x1="6" y1="18" x2="82" y2="18" stroke="var(--line)" strokeWidth="1" />
+          {[2, 3, 4, 5, 6, 7, 8, 9].map((d, idx) => {
+            const h = d <= exp ? 4 + (d - 1) * 1.6 : 3;
+            return (
+              <rect
+                key={d}
+                x={8 + idx * 9}
+                y={(18 - h).toFixed(1)}
+                width="6.5"
+                height={h.toFixed(1)}
+                rx="1.5"
+                fill={d === exp ? 'var(--accent)' : d < exp ? 'var(--ink)' : 'var(--track)'}
+              />
+            );
+          })}
+        </svg>
       </div>
     </SpecimenCell>
   );
@@ -140,7 +158,7 @@ export const Cell116PrimeSieve: React.FC = () => {
     >
       <div className="prime-wrap">
         <div className={`prime-badge${prime ? ' is-prime' : ''}`}>
-          <span className="num-main" style={{ fontSize: '1.35rem', color: prime ? '#fff' : 'var(--ink)' }}>
+          <span className="num-main" style={{ fontSize: '1.35rem', color: prime ? 'var(--accent-ink)' : 'var(--ink)' }}>
             {val}
           </span>
         </div>
@@ -167,6 +185,8 @@ export const Cell117FibonacciPair: React.FC = () => {
   const a = FIB[idx];
   const b = FIB[idx + 1];
   const sum = FIB[idx + 2];
+  const wA = Math.max(8, Math.round((a / sum) * 68));
+  const wB = Math.max(10, 68 - wA);
 
   return (
     <SpecimenCell
@@ -177,9 +197,19 @@ export const Cell117FibonacciPair: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div className="fib-wrap">
-        <span className="fib-expr">{a} + {b} =</span>
-        <span className="num-main" style={{ color: 'var(--accent)' }}>{sum}</span>
+      <div className="fib-wrap" style={{ gap: 5 }}>
+        <svg viewBox="0 0 84 26" width="80" height="24" aria-hidden="true">
+          <rect x="6" y="4" width={wA} height="16" rx="2" fill="var(--track)" stroke="var(--line)" strokeWidth="1" />
+          <rect x={8 + wA} y="4" width={wB} height="16" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.2" />
+          <path
+            d={`M 6 20 Q ${6 + wA} 2 76 20`}
+            fill="none"
+            stroke="var(--accent)"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+        </svg>
+        <span className="fib-expr">{a} + {b} = <strong style={{ color: 'var(--accent)' }}>{sum}</strong></span>
       </div>
     </SpecimenCell>
   );
@@ -204,9 +234,29 @@ export const Cell118Factorial: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div className="fib-wrap">
-        <span className="fib-expr" style={{ color: 'var(--accent)', fontWeight: 700 }}>{n}! =</span>
-        <span className="num-main" style={{ fontSize: '1.45rem' }}>{computeFactorial(n)}</span>
+      <div className="spec-stack is-compact">
+        <svg viewBox="0 0 84 26" width="80" height="24" className="spec-svg" aria-hidden="true">
+          <line x1="6" y1="24" x2="78" y2="24" stroke="var(--line)" strokeWidth="1" />
+          {Array.from({ length: n }, (_, i) => {
+            const h = 5 + ((i + 1) / 7) * 17;
+            return (
+              <rect
+                key={i}
+                x={9 + i * 9.5}
+                y={(24 - h).toFixed(1)}
+                width="7"
+                height={h.toFixed(1)}
+                rx="1.8"
+                fill={i === n - 1 ? 'var(--accent)' : 'var(--ink)'}
+                fillOpacity={0.45 + ((i + 1) / n) * 0.55}
+              />
+            );
+          })}
+        </svg>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 5 }}>
+          <span className="fib-expr" style={{ color: 'var(--accent)', fontWeight: 700 }}>{n}! =</span>
+          <span className="num-main" style={{ fontSize: '1.28rem' }}>{computeFactorial(n)}</span>
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -460,6 +510,8 @@ export const Cell125GoldenRatio: React.FC = () => {
 
   const loop = useAutonomousLoop({ id: 125, interval: [1850, 2900], onStep });
   const phiVal = Math.pow(1.618, scaleStep).toFixed(2);
+  const w = 16 + scaleStep * 9;
+  const h = Math.round(w / 1.618);
 
   return (
     <SpecimenCell
@@ -470,11 +522,24 @@ export const Cell125GoldenRatio: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div className="fib-wrap">
-        <span className="num-main" style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem' }}>
-          φ<sup style={{ fontSize: '0.7rem', color: 'var(--accent)' }}>{scaleStep}</sup>
-        </span>
-        <span className="roman-sub">≈ {phiVal}</span>
+      <div className="fib-wrap" style={{ gap: 4 }}>
+        <svg viewBox="0 0 76 42" width="72" height="38" aria-hidden="true">
+          <rect x="6" y="4" width="64" height="34" rx="2" fill="none" stroke="var(--line)" strokeWidth="1" strokeDasharray="2 2" />
+          <rect x="6" y={38 - h} width={w} height={h} rx="2" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+          <path
+            d={`M 6 38 A ${h} ${h} 0 0 1 ${6 + h} ${38 - h} L ${6 + w} ${38 - h}`}
+            fill="none"
+            stroke="var(--accent-2)"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+        </svg>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+          <span className="num-main" style={{ fontFamily: 'var(--font-serif)', fontSize: '1.12rem' }}>
+            φ<sup style={{ fontSize: '0.62rem', color: 'var(--accent)' }}>{scaleStep}</sup>
+          </span>
+          <span className="roman-sub">≈ {phiVal}</span>
+        </div>
       </div>
     </SpecimenCell>
   );

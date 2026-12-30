@@ -44,6 +44,11 @@ export const Cell01CountUp: React.FC = () => {
         <div className="c01-track">
           <div className="c01-fill" style={{ width: `${widthPct.toFixed(1)}%` }} />
         </div>
+        <div className="c01-ticks" aria-hidden="true">
+          {[0, 1, 2, 3, 4].map(t => (
+            <span key={t} className={t % 2 === 0 ? 'is-major' : undefined} />
+          ))}
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -160,7 +165,8 @@ export const Cell03FlipCard: React.FC = () => {
       card.baseBot.textContent = next;
       card.flapTop.textContent = next;
       card.flapBot.textContent = next;
-    }, 450 * speedRef.current);
+      card.timer = null;
+    }, 395 * speedRef.current);
   };
 
   const onStep = useCallback(() => {
@@ -379,7 +385,20 @@ export const Cell06Scramble: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div className="num-main c06-num">{text}</div>
+      <div className="c06-wrap">
+        <span className="c06-bracket" aria-hidden="true">[</span>
+        <div className="num-main c06-num">
+          {[...text].map((ch, i) => (
+            <span
+              key={i}
+              className={`c06-ch${ch < '0' || ch > '9' ? ' is-scrambling' : ''}`}
+            >
+              {ch}
+            </span>
+          ))}
+        </div>
+        <span className="c06-bracket" aria-hidden="true">]</span>
+      </div>
     </SpecimenCell>
   );
 };

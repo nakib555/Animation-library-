@@ -33,15 +33,31 @@ export const Cell37WeightMorph: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div
-        className="num-main weight-morph"
-        style={{
-          fontWeight: WEIGHTS[wIdx],
-          transform: `scale(${wIdx >= 3 ? 1.08 : 0.96})`,
-          color: wIdx === 4 ? 'var(--accent)' : 'var(--ink)'
-        }}
-      >
-        {val}
+      <div className="fib-wrap" style={{ gap: 6 }}>
+        <div
+          className="num-main weight-morph"
+          style={{
+            fontWeight: WEIGHTS[wIdx],
+            transform: `scale(${wIdx >= 3 ? 1.08 : 0.96})`,
+            color: wIdx === 4 ? 'var(--accent)' : 'var(--ink)'
+          }}
+        >
+          {val}
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }} aria-hidden="true">
+          {WEIGHTS.map((w, i) => (
+            <span
+              key={w}
+              style={{
+                width: i === wIdx ? 12 : 6,
+                height: 3,
+                borderRadius: 2,
+                background: i === wIdx ? 'var(--accent)' : 'var(--track)',
+                transition: `width ${0.25 * loop.speedMul}s ease, background-color 0.25s ease`
+              }}
+            />
+          ))}
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -51,19 +67,14 @@ export const Cell37WeightMorph: React.FC = () => {
 export const Cell38GhostTrail: React.FC = () => {
   const [val, setVal] = useState(58);
   const [echoVal, setEchoVal] = useState(58);
-  const echoRef = useRef<HTMLDivElement | null>(null);
+  const [stepKey, setStepKey] = useState(0);
 
   const onStep = useCallback(() => {
     setVal(prev => {
       setEchoVal(prev);
       return stepMonotonicLoop(prev, 10, 99, 1);
     });
-    const echo = echoRef.current;
-    if (echo) {
-      echo.classList.remove('echo-anim');
-      void echo.offsetWidth;
-      echo.classList.add('echo-anim');
-    }
+    setStepKey(k => k + 1);
   }, []);
 
   const loop = useAutonomousLoop({ id: 38, interval: [1900, 3000], onStep });
@@ -78,10 +89,17 @@ export const Cell38GhostTrail: React.FC = () => {
       onTrigger={() => loop.trigger(true)}
     >
       <div className="ghost-stage">
-        <div className="num-main ghost-echo" ref={echoRef}>
-          {echoVal}
-        </div>
-        <div className="num-main">{val}</div>
+        {stepKey > 0 && (
+          <>
+            <div key={`e2-${stepKey}`} className="num-main ghost-echo-2 echo-anim" aria-hidden="true">
+              {echoVal}
+            </div>
+            <div key={`e1-${stepKey}`} className="num-main ghost-echo echo-anim" aria-hidden="true">
+              {echoVal}
+            </div>
+          </>
+        )}
+        <div className="num-main" style={{ position: 'relative', zIndex: 1 }}>{val}</div>
       </div>
     </SpecimenCell>
   );
@@ -168,14 +186,19 @@ export const Cell40SkewVelocity: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div
-        className="num-main skew-vel"
-        style={{
-          transform: `skewX(${skew}deg) translateX(${(skew * -0.45).toFixed(1)}px)`,
-          color: skew !== 0 ? 'var(--accent)' : 'var(--ink)'
-        }}
-      >
-        {val}
+      <div className="skew-stage">
+        <div className="skew-rails">
+          <div
+            className="num-main skew-vel"
+            style={{
+              transform: `skewX(${skew}deg) translateX(${(skew * -0.42).toFixed(1)}px)`,
+              color: skew !== 0 ? 'var(--accent)' : 'var(--ink)'
+            }}
+          >
+            {val}
+          </div>
+        </div>
+        <span className="spec-sub">shear {skew >= 0 ? `+${skew}°` : `${skew}°`}</span>
       </div>
     </SpecimenCell>
   );
@@ -218,6 +241,7 @@ export const Cell41MirrorFlipY: React.FC = () => {
         <div className="mirror-coin" style={{ transform: `rotateY(${rotY}deg)` }}>
           {val}
         </div>
+        <span className="spec-sub">rotY · {rotY}°</span>
       </div>
     </SpecimenCell>
   );
@@ -226,16 +250,11 @@ export const Cell41MirrorFlipY: React.FC = () => {
 /* ==================== 42. ELASTIC OVERSHOOT ==================== */
 export const Cell42ElasticOvershoot: React.FC = () => {
   const [val, setVal] = useState(77);
-  const elRef = useRef<HTMLDivElement | null>(null);
+  const [stepKey, setStepKey] = useState(0);
 
   const onStep = useCallback(() => {
     setVal(prev => stepMonotonicLoop(prev, 10, 99, 1));
-    const el = elRef.current;
-    if (el) {
-      el.classList.remove('elastic-pop');
-      void el.offsetWidth;
-      el.classList.add('elastic-pop');
-    }
+    setStepKey(k => k + 1);
   }, []);
 
   const loop = useAutonomousLoop({ id: 42, interval: [1850, 2900], onStep });
@@ -249,8 +268,32 @@ export const Cell42ElasticOvershoot: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div className="num-main" ref={elRef}>
-        {val}
+      <div className="spec-type-stage">
+        <div className="spec-type-frame">
+          <div className="spec-type-guides" aria-hidden="true">
+            <span className="spec-guide-cap" />
+            <span className="spec-guide-x" />
+            <span className="spec-guide-base" />
+          </div>
+          <div className="elastic-row">
+            <div key={stepKey} className={`num-main elastic-num${stepKey > 0 ? ' elastic-pop' : ''}`}>
+              {val}
+            </div>
+            <svg viewBox="0 0 36 28" width="32" height="24" className="spec-svg" aria-hidden="true">
+              <line x1="2" y1="15" x2="34" y2="15" stroke="var(--line)" strokeWidth="0.9" strokeDasharray="2 2" />
+              <path
+                d="M 2 25 C 7 25, 10 4, 15 6 C 20 8, 22 20, 26 15 C 29 12, 31 15.5, 34 15"
+                fill="none"
+                stroke="var(--accent)"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+              <circle cx="15" cy="6" r="2.2" fill="var(--accent-2)" />
+              <circle cx="34" cy="15" r="1.8" fill="var(--ink)" />
+            </svg>
+          </div>
+        </div>
+        <span className="spec-sub">cubic-spring</span>
       </div>
     </SpecimenCell>
   );
@@ -329,9 +372,15 @@ export const Cell44MaskedWipe: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div className="num-main wipe-num">
-        <span>{baseVal}</span>
-        <span className={`wipe-overlay${showOverlay ? ' show' : ''}`}>{topVal}</span>
+      <div className="wipe-stage">
+        <div className={`wipe-plate${showOverlay ? ' is-wiping' : ''}`}>
+          <div className="num-main wipe-num">
+            <span>{baseVal}</span>
+            <span className={`wipe-overlay${showOverlay ? ' show' : ''}`}>{topVal}</span>
+          </div>
+          <span className="wipe-blade" aria-hidden="true" />
+        </div>
+        <span className="spec-sub">clip-sweep</span>
       </div>
     </SpecimenCell>
   );
@@ -340,16 +389,11 @@ export const Cell44MaskedWipe: React.FC = () => {
 /* ==================== 45. LETTERPRESS STAMP ==================== */
 export const Cell45LetterpressStamp: React.FC = () => {
   const [val, setVal] = useState(91);
-  const elRef = useRef<HTMLDivElement | null>(null);
+  const [stepKey, setStepKey] = useState(0);
 
   const onStep = useCallback(() => {
     setVal(prev => stepMonotonicLoop(prev, 10, 99, 1));
-    const el = elRef.current;
-    if (el) {
-      el.classList.remove('stamp-anim');
-      void el.offsetWidth;
-      el.classList.add('stamp-anim');
-    }
+    setStepKey(k => k + 1);
   }, []);
 
   const loop = useAutonomousLoop({ id: 45, interval: [2200, 3300], onStep });
@@ -363,12 +407,32 @@ export const Cell45LetterpressStamp: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div
-        className="num-main"
-        ref={elRef}
-        style={{ fontFamily: 'var(--font-serif)' }}
-      >
-        {val}
+      <div className="spec-stack is-compact">
+        <div
+          style={{
+            position: 'relative',
+            padding: '5px 16px',
+            borderRadius: 7,
+            background: 'var(--control-track)',
+            boxShadow: 'var(--recess-shadow)',
+            border: '1px solid var(--line)'
+          }}
+        >
+          <span aria-hidden="true" style={{ position: 'absolute', left: 5, top: 4, width: 4, height: 4, borderTop: '1px solid var(--muted)', borderLeft: '1px solid var(--muted)' }} />
+          <span aria-hidden="true" style={{ position: 'absolute', right: 5, bottom: 4, width: 4, height: 4, borderBottom: '1px solid var(--muted)', borderRight: '1px solid var(--muted)' }} />
+          <div
+            key={stepKey}
+            className={`num-main${stepKey > 0 ? ' stamp-anim' : ''}`}
+            style={{
+              fontFamily: 'var(--font-serif)',
+              fontSize: '1.58rem',
+              textShadow: '0 1px 0 var(--cell-bg)'
+            }}
+          >
+            {val}
+          </div>
+        </div>
+        <span className="spec-sub">platen deboss</span>
       </div>
     </SpecimenCell>
   );
@@ -408,14 +472,21 @@ export const Cell46KerningBreathe: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div
-        className="num-main kern-breathe"
-        style={{
-          letterSpacing: wide ? '0.24em' : '-0.03em',
-          opacity: wide ? 0.55 : 1
-        }}
-      >
-        {val}
+      <div className="fib-wrap" style={{ gap: 5 }}>
+        <div
+          className="num-main kern-breathe"
+          style={{
+            letterSpacing: wide ? '0.24em' : '-0.03em',
+            opacity: wide ? 0.55 : 1
+          }}
+        >
+          {val}
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4, width: wide ? 78 : 48, transition: `width ${0.3 * loop.speedMul}s ease` }} aria-hidden="true">
+          <span style={{ width: 1, height: 6, background: 'var(--accent)' }} />
+          <span style={{ flex: 1, height: 1, background: 'var(--muted)', opacity: 0.6 }} />
+          <span style={{ width: 1, height: 6, background: 'var(--accent)' }} />
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -453,14 +524,23 @@ export const Cell47OutlineFill: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div className="outline-fill-wrap">
-        <span className="outline-base">{val}</span>
-        <span
-          className="outline-solid"
-          style={{ clipPath: `inset(${topClip.toFixed(1)}% 0 0 0)` }}
-        >
-          {val}
-        </span>
+      <div className="outline-stage">
+        <div className="outline-row">
+          <div className="outline-fill-wrap">
+            <span className="outline-base">{val}</span>
+            <span
+              className="outline-solid"
+              style={{ clipPath: `inset(${topClip.toFixed(1)}% 0 0 0)` }}
+            >
+              {val}
+            </span>
+          </div>
+          <svg className="no-svg-trans" viewBox="0 0 12 34" width="11" height="32" aria-hidden="true">
+            <rect x="3" y="2" width="5" height="30" rx="2.5" fill="var(--track)" stroke="var(--line)" strokeWidth="0.8" />
+            <rect x="4" y={(2 + (topClip / 100) * 28).toFixed(1)} width="3" height={((fillPct / 100) * 28).toFixed(1)} rx="1.5" fill="var(--accent)" />
+          </svg>
+        </div>
+        <span className="spec-sub">{Math.round(fillPct)}% ink</span>
       </div>
     </SpecimenCell>
   );
@@ -499,6 +579,7 @@ export const Cell48BinaryReveal: React.FC = () => {
   const loop = useAutonomousLoop({ id: 48, interval: [2100, 3400], onStep });
   speedRef.current = loop.speedMul;
 
+  const numericDisplay = Number(display) || 0;
   return (
     <SpecimenCell
       id={48}
@@ -508,8 +589,27 @@ export const Cell48BinaryReveal: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div className="num-main" style={{ fontFamily: 'var(--font-mono)' }}>
-        {display}
+      <div className="fib-wrap" style={{ gap: 5 }}>
+        <div className="num-main" style={{ fontFamily: 'var(--font-mono)' }}>
+          {display}
+        </div>
+        <div style={{ display: 'flex', gap: 3 }} aria-hidden="true">
+          {[5, 4, 3, 2, 1, 0].map(bit => {
+            const on = ((numericDisplay >> bit) & 1) === 1;
+            return (
+              <span
+                key={bit}
+                style={{
+                  width: 7,
+                  height: 4,
+                  borderRadius: 1,
+                  background: on ? 'var(--accent)' : 'var(--track)',
+                  transition: 'background-color 0.14s ease'
+                }}
+              />
+            );
+          })}
+        </div>
       </div>
     </SpecimenCell>
   );

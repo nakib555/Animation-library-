@@ -370,7 +370,7 @@ export const Cell35Ruler: React.FC = () => {
         <div className="ruler-viewport">
           <div className="ruler-needle" />
           <svg
-            className="ruler-strip"
+            className="ruler-strip no-svg-trans"
             width="1040"
             height="28"
             viewBox="0 0 1040 28"

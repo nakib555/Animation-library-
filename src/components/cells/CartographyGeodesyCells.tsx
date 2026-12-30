@@ -1,11 +1,7 @@
 import React, { useCallback, useState } from 'react';
-import {
-  SpecimenCell } from '../SpecimenCell';
+import { SpecimenCell } from '../SpecimenCell';
 import { useAutonomousLoop } from '../../hooks/useAutonomousLoop';
-import { randInt,
-  stepBoundedWalk,
-  stepWeightedSeries
-} from '../../utils/numberMotion';
+import { stepBoundedWalk, stepWeightedSeries } from '../../utils/numberMotion';
 
 /* 711. Mercator Stretch */
 export const Cell711MercatorStretch: React.FC = () => {
@@ -13,12 +9,24 @@ export const Cell711MercatorStretch: React.FC = () => {
   const onStep = useCallback(() => setLat(prev => stepBoundedWalk(prev, 0, 72)), []);
   const loop = useAutonomousLoop({ id: 711, interval: [1550, 2400], onStep });
   const sec = (1 / Math.cos((lat * Math.PI) / 180)).toFixed(2);
+  const yBand = Math.round((lat / 72) * 14);
 
   return (
     <SpecimenCell id={711} label="Mercator Stretch" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap">
-        <span className="num-main" style={{ fontSize: '1.2rem' }}>{sec}×</span>
-        <span className="roman-sub">{lat}°N scale sec φ</span>
+      <div className="spec-row">
+        <svg viewBox="0 0 42 42" width="42" height="42" aria-hidden="true">
+          <rect x="6" y="5" width="30" height="32" rx="2" fill="var(--track)" opacity="0.24" stroke="var(--ink)" strokeWidth="1.2" />
+          {[10, 17, 24, 31, 35].map((y, i) => (
+            <line key={i} x1="6" y1={y} x2="36" y2={y} stroke="var(--line)" strokeWidth="0.8" />
+          ))}
+          <line x1="16" y1="5" x2="16" y2="37" stroke="var(--line)" strokeWidth="0.8" />
+          <line x1="26" y1="5" x2="26" y2="37" stroke="var(--line)" strokeWidth="0.8" />
+          <rect x="6" y={21 - yBand} width="30" height={4 + (lat / 72) * 4} fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.1" />
+        </svg>
+        <div className="spec-stack" style={{ alignItems: 'flex-start' }}>
+          <span className="spec-num">{sec}×</span>
+          <span className="spec-sub">{lat}°N sec φ</span>
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -29,15 +37,22 @@ export const Cell712TissotEllipse: React.FC = () => {
   const [lat, setLat] = useState(30);
   const onStep = useCallback(() => setLat(prev => stepBoundedWalk(prev, 0, 70)), []);
   const loop = useAutonomousLoop({ id: 712, interval: [1600, 2500], onStep });
-  const rx = 8 + Math.round((lat / 70) * 8);
+  const rx = 7 + Math.round((lat / 70) * 8);
 
   return (
     <SpecimenCell id={712} label="Tissot Ellipse" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap" style={{ flexDirection: 'row', gap: 10 }}>
-        <svg viewBox="0 0 42 42" width="38" height="38" aria-hidden="true">
-          <ellipse cx="21" cy="21" rx={rx} ry="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
+      <div className="spec-row">
+        <svg viewBox="0 0 44 42" width="44" height="42" aria-hidden="true">
+          <line x1="22" y1="4" x2="22" y2="38" stroke="var(--line)" strokeWidth="0.9" strokeDasharray="2 2" />
+          <line x1="4" y1="21" x2="40" y2="21" stroke="var(--line)" strokeWidth="0.9" strokeDasharray="2 2" />
+          <circle cx="22" cy="21" r="7" fill="none" stroke="var(--muted)" strokeWidth="1" strokeDasharray="2 2" />
+          <ellipse cx="22" cy="21" rx={rx} ry="7.5" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.7" style={{ transition: 'rx 0.35s ease' }} />
+          <circle cx="22" cy="21" r="1.8" fill="var(--ink)" />
         </svg>
-        <span className="gauge-val">{lat}°</span>
+        <div className="spec-stack" style={{ alignItems: 'flex-start' }}>
+          <span className="spec-num">{lat}°</span>
+          <span className="spec-sub">indicatrix</span>
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -49,12 +64,23 @@ export const Cell713UTMGridSquare: React.FC = () => {
   const bands = ['N', 'P', 'Q', 'R', 'S', 'T', 'U'];
   const onStep = useCallback(() => setZone(prev => stepBoundedWalk(prev, 1, 60)), []);
   const loop = useAutonomousLoop({ id: 713, interval: [1450, 2250], onStep });
+  const active = zone % 9;
 
   return (
     <SpecimenCell id={713} label="UTM Grid Square" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap">
-        <span className="num-main" style={{ fontSize: '1.22rem' }}>{zone}{bands[zone % bands.length]}</span>
-        <span className="roman-sub">6° UTM zone</span>
+      <div className="spec-row">
+        <svg viewBox="0 0 42 42" width="42" height="42" aria-hidden="true">
+          {Array.from({ length: 9 }, (_, i) => {
+            const x = 6 + (i % 3) * 10;
+            const y = 6 + Math.floor(i / 3) * 10;
+            const on = i === active;
+            return <rect key={i} x={x} y={y} width="9" height="9" fill={on ? 'var(--accent)' : 'var(--track)'} opacity={on ? 0.9 : 0.35} stroke="var(--ink)" strokeWidth="0.7" />;
+          })}
+        </svg>
+        <div className="spec-stack" style={{ alignItems: 'flex-start' }}>
+          <span className="spec-num">{zone}{bands[zone % bands.length]}</span>
+          <span className="spec-sub">6° UTM zone</span>
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -68,15 +94,20 @@ export const Cell714MagDeclination: React.FC = () => {
 
   return (
     <SpecimenCell id={714} label="Mag Declination °" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap" style={{ flexDirection: 'row', gap: 10 }}>
-        <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
-          <line x1="20" y1="6" x2="20" y2="34" stroke="var(--muted)" strokeDasharray="2 2" strokeWidth="1.2" />
-          <g transform={`rotate(${decl} 20 20)`} style={{ transition: 'transform 0.4s ease' }}>
-            <polygon points="20,6 16,20 24,20" fill="var(--accent)" />
-            <polygon points="20,34 16,20 24,20" fill="var(--ink)" />
+      <div className="spec-row">
+        <svg viewBox="0 0 44 42" width="44" height="42" aria-hidden="true">
+          <circle cx="22" cy="21" r="17" fill="var(--track)" opacity="0.22" stroke="var(--ink)" strokeWidth="1.2" />
+          <line x1="22" y1="5" x2="22" y2="37" stroke="var(--muted)" strokeDasharray="2 2" strokeWidth="1" />
+          <g transform={`rotate(${decl} 22 21)`} style={{ transition: 'transform 0.4s ease' }}>
+            <polygon points="22,6 18.5,21 25.5,21" fill="var(--accent)" />
+            <polygon points="22,36 18.5,21 25.5,21" fill="var(--ink)" />
           </g>
+          <circle cx="22" cy="21" r="2" fill="var(--cell-bg)" stroke="var(--ink)" strokeWidth="1" />
         </svg>
-        <span className="gauge-val">{decl >= 0 ? `${decl}°E` : `${Math.abs(decl)}°W`}</span>
+        <div className="spec-stack" style={{ alignItems: 'flex-start' }}>
+          <span className="spec-num">{decl >= 0 ? `${decl}°E` : `${Math.abs(decl)}°W`}</span>
+          <span className="spec-sub">true vs mag</span>
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -90,14 +121,20 @@ export const Cell715TriLatBeacon: React.FC = () => {
 
   return (
     <SpecimenCell id={715} label="Tri-Lat Beacon" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap" style={{ flexDirection: 'row', gap: 10 }}>
-        <svg viewBox="0 0 44 44" width="40" height="40" aria-hidden="true">
-          <circle cx="16" cy="18" r={r} fill="none" stroke="var(--ink)" strokeWidth="1.1" />
-          <circle cx="28" cy="18" r={r} fill="none" stroke="var(--ink)" strokeWidth="1.1" />
-          <circle cx="22" cy="28" r={r} fill="none" stroke="var(--ink)" strokeWidth="1.1" />
-          <circle cx="22" cy="21" r="2.8" fill="var(--accent)" />
+      <div className="spec-row">
+        <svg viewBox="0 0 46 42" width="46" height="42" aria-hidden="true">
+          <circle cx="16" cy="17" r={r} fill="none" stroke="var(--ink)" strokeWidth="1.1" opacity="0.65" />
+          <circle cx="30" cy="17" r={r} fill="none" stroke="var(--ink)" strokeWidth="1.1" opacity="0.65" />
+          <circle cx="23" cy="28" r={r} fill="none" stroke="var(--accent)" strokeWidth="1.2" />
+          <circle cx="16" cy="17" r="1.7" fill="var(--ink)" />
+          <circle cx="30" cy="17" r="1.7" fill="var(--ink)" />
+          <circle cx="23" cy="28" r="1.7" fill="var(--ink)" />
+          <circle cx="23" cy="21" r="2.8" fill="var(--accent)" />
         </svg>
-        <span className="gauge-val">±{19 - r}m</span>
+        <div className="spec-stack" style={{ alignItems: 'flex-start' }}>
+          <span className="spec-num">±{19 - r}m</span>
+          <span className="spec-sub">3-station fix</span>
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -108,12 +145,21 @@ export const Cell716GeoidUndulation: React.FC = () => {
   const [m, setM] = useState(-46);
   const onStep = useCallback(() => setM(prev => stepBoundedWalk(prev, -106, 85)), []);
   const loop = useAutonomousLoop({ id: 716, interval: [1650, 2550], onStep });
+  const dy = Math.round((-m / 106) * 7);
 
   return (
     <SpecimenCell id={716} label="Geoid Undulation" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap">
-        <span className="num-main" style={{ fontSize: '1.2rem' }}>{m >= 0 ? `+${m}` : m}m</span>
-        <span className="roman-sub">EGM96 anomaly</span>
+      <div className="spec-stack is-compact">
+        <svg viewBox="0 0 104 30" width="104" height="30" aria-hidden="true">
+          <path d="M 6 16 Q 52 12 98 16" fill="none" stroke="var(--muted)" strokeDasharray="3 2" strokeWidth="1.2" />
+          <path d={`M 6 16 C 24 ${10 - dy} 36 ${24 + dy} 54 ${14 + dy} C 72 ${6 - dy} 84 ${22 - dy} 98 16`} fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" />
+          <line x1="54" y1="14" x2="54" y2={14 + dy} stroke="var(--ink)" strokeWidth="1.5" />
+          <circle cx="54" cy={14 + dy} r="2.2" fill="var(--ink)" />
+        </svg>
+        <div className="spec-readout-row">
+          <span className="spec-num">{m >= 0 ? `+${m}` : m}m</span>
+          <span className="spec-sub">EGM96 geoid</span>
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -127,12 +173,18 @@ export const Cell717GreatCircle: React.FC = () => {
 
   return (
     <SpecimenCell id={717} label="Great Circle km" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap">
-        <svg viewBox="0 0 84 30" width="80" height="28" aria-hidden="true">
-          <path d="M 8 24 Q 42 2 76 24" fill="none" stroke="var(--accent)" strokeWidth="2" />
-          <line x1="8" y1="24" x2="76" y2="24" stroke="var(--track)" strokeDasharray="3 2" strokeWidth="1.2" />
+      <div className="spec-stack is-compact">
+        <svg viewBox="0 0 104 30" width="104" height="30" aria-hidden="true">
+          <path d="M 14 26 A 40 24 0 0 1 90 26" fill="var(--track)" opacity="0.22" stroke="var(--line)" strokeWidth="1" />
+          <line x1="20" y1="22" x2="84" y2="22" stroke="var(--muted)" strokeDasharray="3 2" strokeWidth="1" />
+          <path d="M 20 22 Q 52 1 84 22" fill="none" stroke="var(--accent)" strokeWidth="2.1" strokeLinecap="round" />
+          <circle cx="20" cy="22" r="2.3" fill="var(--ink)" />
+          <circle cx="84" cy="22" r="2.3" fill="var(--ink)" />
         </svg>
-        <span className="roman-sub">{km.toLocaleString()} km</span>
+        <div className="spec-readout-row">
+          <span className="spec-num">{km.toLocaleString()}</span>
+          <span className="spec-sub">km geodesic</span>
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -146,9 +198,20 @@ export const Cell718AzimuthRose: React.FC = () => {
 
   return (
     <SpecimenCell id={718} label="Azimuth Rose °" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap">
-        <span className="num-main" style={{ fontSize: '1.26rem' }}>{String(az).padStart(3, '0')}°</span>
-        <span className="roman-sub">true bearing</span>
+      <div className="spec-row">
+        <svg viewBox="0 0 44 42" width="44" height="42" aria-hidden="true">
+          <circle cx="22" cy="21" r="17" fill="var(--track)" opacity="0.22" stroke="var(--ink)" strokeWidth="1.2" />
+          <polygon points="22,6 24,19 37,21 24,23 22,36 20,23 7,21 20,19" fill="none" stroke="var(--line)" strokeWidth="0.9" />
+          <g transform={`rotate(${az} 22 21)`} style={{ transition: 'transform 0.35s ease' }}>
+            <line x1="22" y1="21" x2="22" y2="6" stroke="var(--accent)" strokeWidth="2.2" strokeLinecap="round" />
+            <circle cx="22" cy="7" r="2" fill="var(--accent)" />
+          </g>
+          <circle cx="22" cy="21" r="2" fill="var(--ink)" />
+        </svg>
+        <div className="spec-stack" style={{ alignItems: 'flex-start' }}>
+          <span className="spec-num">{String(az).padStart(3, '0')}°</span>
+          <span className="spec-sub">true bearing</span>
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -163,13 +226,20 @@ export const Cell719ScaleBar: React.FC = () => {
 
   return (
     <SpecimenCell id={719} label="Scale Bar 1:50k" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap">
-        <div style={{ display: 'flex', width: 72, height: 7, border: '1px solid var(--ink)' }}>
+      <div className="spec-stack is-compact">
+        <svg viewBox="0 0 104 30" width="104" height="30" aria-hidden="true">
+          <rect x="8" y="12" width="88" height="8" fill="none" stroke="var(--ink)" strokeWidth="1.2" />
           {[0, 1, 2, 3].map(i => (
-            <span key={i} style={{ flex: 1, background: i % 2 === 0 ? 'var(--ink)' : 'transparent' }} />
+            <rect key={i} x={8 + i * 22} y="12" width="22" height="8" fill={i % 2 === 0 ? 'var(--ink)' : 'var(--accent-soft)'} />
           ))}
+          {[8, 30, 52, 74, 96].map(x => (
+            <line key={x} x1={x} y1="8" x2={x} y2="12" stroke="var(--ink)" strokeWidth="1.2" />
+          ))}
+        </svg>
+        <div className="spec-readout-row">
+          <span className="spec-num">{scales[idx]}</span>
+          <span className="spec-sub">metric bar</span>
         </div>
-        <span className="roman-sub">{scales[idx]}</span>
       </div>
     </SpecimenCell>
   );
@@ -180,12 +250,21 @@ export const Cell720HypsometricTint: React.FC = () => {
   const [elev, setElev] = useState(1420);
   const onStep = useCallback(() => setElev(prev => stepBoundedWalk(Math.round(prev / 100), 1, 48) * 100), []);
   const loop = useAutonomousLoop({ id: 720, interval: [1600, 2500], onStep });
+  const band = elev > 3200 ? 0 : elev > 2000 ? 1 : elev > 1000 ? 2 : 3;
 
   return (
     <SpecimenCell id={720} label="Hypsometric Tint" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap">
-        <span className="num-main" style={{ fontSize: '1.2rem' }}>{elev}m</span>
-        <span className="roman-sub">{elev > 3000 ? 'alpine zone' : elev > 1200 ? 'montane' : 'lowland'}</span>
+      <div className="spec-row">
+        <svg viewBox="0 0 46 42" width="46" height="42" aria-hidden="true">
+          <polygon points="4,35 19,8 30,19 36,13 42,35" fill="var(--green)" opacity="0.35" stroke="var(--ink)" strokeWidth="1.2" strokeLinejoin="round" />
+          <polygon points="10,26 19,8 28,22 36,13 39,26" fill="var(--accent-soft)" />
+          <polygon points="15,17 19,8 23,17" fill="var(--cell-bg)" />
+          <line x1="4" y1={11 + band * 6} x2="42" y2={11 + band * 6} stroke="var(--accent)" strokeWidth="1.4" strokeDasharray="2 1.5" />
+        </svg>
+        <div className="spec-stack" style={{ alignItems: 'flex-start' }}>
+          <span className="spec-num">{elev}m</span>
+          <span className="spec-sub">{elev > 3000 ? 'alpine' : elev > 1200 ? 'montane' : 'lowland'}</span>
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -196,12 +275,21 @@ export const Cell721WatershedDivide: React.FC = () => {
   const [pctL, setPctL] = useState(62);
   const onStep = useCallback(() => setPctL(prev => stepBoundedWalk(prev, 25, 78)), []);
   const loop = useAutonomousLoop({ id: 721, interval: [1550, 2400], onStep });
+  const crestX = 20 + Math.round((pctL / 100) * 64);
 
   return (
     <SpecimenCell id={721} label="Watershed Divide" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap">
-        <span className="num-main" style={{ fontSize: '1.16rem' }}>{pctL} / {100 - pctL}</span>
-        <span className="roman-sub">basin split %</span>
+      <div className="spec-stack is-compact">
+        <svg viewBox="0 0 104 30" width="104" height="30" aria-hidden="true">
+          <path d={`M 6 26 L ${crestX} 6 L 98 26 Z`} fill="var(--track)" opacity="0.28" stroke="var(--ink)" strokeWidth="1.3" strokeLinejoin="round" />
+          <line x1={crestX} y1="3" x2={crestX} y2="27" stroke="var(--accent)" strokeWidth="1.4" strokeDasharray="2 2" />
+          <path d={`M ${crestX - 8} 12 L 16 23`} fill="none" stroke="var(--accent)" strokeWidth="1.4" />
+          <path d={`M ${crestX + 8} 12 L 88 23`} fill="none" stroke="var(--green)" strokeWidth="1.4" />
+        </svg>
+        <div className="spec-readout-row">
+          <span className="spec-num">{pctL}/{100 - pctL}</span>
+          <span className="spec-sub">basin split %</span>
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -215,9 +303,16 @@ export const Cell722RhumbLoxodrome: React.FC = () => {
 
   return (
     <SpecimenCell id={722} label="Rhumb Loxodrome" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap">
-        <span className="num-main" style={{ fontSize: '1.2rem' }}>0{hdg}° const</span>
-        <span className="roman-sub">spiral poleward</span>
+      <div className="spec-row">
+        <svg viewBox="0 0 44 42" width="44" height="42" aria-hidden="true">
+          <circle cx="22" cy="21" r="17" fill="var(--track)" opacity="0.22" stroke="var(--ink)" strokeWidth="1.2" />
+          <path d="M 10 31 C 22 30 33 24 31 15 C 29 9 20 8 18 13 C 17 16 22 17 22 11" fill="none" stroke="var(--accent)" strokeWidth="1.8" strokeLinecap="round" />
+          <circle cx="22" cy="9" r="2" fill="var(--ink)" />
+        </svg>
+        <div className="spec-stack" style={{ alignItems: 'flex-start' }}>
+          <span className="spec-num">0{hdg}°</span>
+          <span className="spec-sub">const spiral</span>
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -231,13 +326,19 @@ export const Cell723ZenithalDome: React.FC = () => {
 
   return (
     <SpecimenCell id={723} label="Zenithal Dome" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap" style={{ flexDirection: 'row', gap: 10 }}>
-        <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+      <div className="spec-row">
+        <svg viewBox="0 0 44 42" width="44" height="42" aria-hidden="true">
+          <line x1="22" y1="4" x2="22" y2="38" stroke="var(--line)" strokeWidth="0.8" />
+          <line x1="5" y1="21" x2="39" y2="21" stroke="var(--line)" strokeWidth="0.8" />
           {Array.from({ length: rings }, (_, i) => (
-            <circle key={i} cx="20" cy="20" r={3 + i * 2.5} fill="none" stroke="var(--ink)" strokeWidth="1.2" />
+            <circle key={i} cx="22" cy="21" r={3.5 + i * 2.5} fill="none" stroke={i === rings - 1 ? 'var(--accent)' : 'var(--ink)'} strokeWidth="1.25" />
           ))}
+          <circle cx="22" cy="21" r="1.8" fill="var(--accent)" />
         </svg>
-        <span className="gauge-val">{rings * 30}°</span>
+        <div className="spec-stack" style={{ alignItems: 'flex-start' }}>
+          <span className="spec-num">{rings * 30}°</span>
+          <span className="spec-sub">{rings} azimuth rings</span>
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -251,9 +352,17 @@ export const Cell724SurveyDatum: React.FC = () => {
 
   return (
     <SpecimenCell id={724} label="Survey Datum ft" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap">
-        <span className="num-main" style={{ fontSize: '1.16rem' }}>BM {ft}</span>
-        <span className="roman-sub">NAVD88 brass</span>
+      <div className="spec-row">
+        <svg viewBox="0 0 44 42" width="44" height="42" aria-hidden="true">
+          <circle cx="22" cy="21" r="16" fill="var(--accent-soft)" stroke="var(--ink)" strokeWidth="1.6" />
+          <circle cx="22" cy="21" r="12.5" fill="none" stroke="var(--accent)" strokeWidth="0.9" strokeDasharray="2 2" />
+          <polygon points="22,12 14,27 30,27" fill="none" stroke="var(--ink)" strokeWidth="1.5" strokeLinejoin="round" />
+          <circle cx="22" cy="22" r="2" fill="var(--accent)" />
+        </svg>
+        <div className="spec-stack" style={{ alignItems: 'flex-start' }}>
+          <span className="spec-num">{ft}</span>
+          <span className="spec-sub">NAVD88 BM</span>
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -264,12 +373,22 @@ export const Cell725HillshadeLight: React.FC = () => {
   const [sunDeg, setSunDeg] = useState(315);
   const onStep = useCallback(() => setSunDeg(d => (d + 45) % 360), []);
   const loop = useAutonomousLoop({ id: 725, interval: [1450, 2250], onStep });
+  const rad = ((sunDeg - 90) * Math.PI) / 180;
+  const sx = 22 + 16 * Math.cos(rad);
+  const sy = 21 + 16 * Math.sin(rad);
 
   return (
     <SpecimenCell id={725} label="Hillshade Light °" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap" style={{ flexDirection: 'row', gap: 10 }}>
-        <div style={{ width: 28, height: 28, borderRadius: '50%', background: `linear-gradient(${sunDeg}deg, var(--cell-bg) 20%, var(--ink) 85%)`, border: '1px solid var(--cell-border)' }} />
-        <span className="gauge-val">{sunDeg}°</span>
+      <div className="spec-row">
+        <svg viewBox="0 0 44 42" width="44" height="42" aria-hidden="true">
+          <circle cx="22" cy="21" r="13" fill="var(--track)" stroke="var(--ink)" strokeWidth="1.2" />
+          <path d={`M 22 8 A 13 13 0 0 1 35 21 A 13 13 0 0 1 22 34 Z`} transform={`rotate(${sunDeg - 90} 22 21)`} fill="var(--ink)" opacity="0.5" style={{ transition: 'transform 0.35s ease' }} />
+          <circle cx={sx} cy={sy} r="3" fill="var(--accent)" style={{ transition: 'all 0.35s ease' }} />
+        </svg>
+        <div className="spec-stack" style={{ alignItems: 'flex-start' }}>
+          <span className="spec-num">{sunDeg}°</span>
+          <span className="spec-sub">DEM solar</span>
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -283,13 +402,30 @@ export const Cell726ChoroplethBin: React.FC = () => {
 
   return (
     <SpecimenCell id={726} label="Choropleth Bin" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap">
-        <div style={{ display: 'flex', gap: 3 }}>
-          {[1, 2, 3, 4, 5].map(n => (
-            <span key={n} style={{ width: 12, height: 14, borderRadius: 2, background: 'var(--accent)', opacity: n === bin ? 1 : 0.18 + n * 0.12, outline: n === bin ? '2px solid var(--ink)' : 'none' }} />
-          ))}
+      <div className="spec-stack is-compact">
+        <svg viewBox="0 0 104 30" width="104" height="30" aria-hidden="true">
+          {[1, 2, 3, 4, 5].map(n => {
+            const x = 10 + (n - 1) * 17;
+            return (
+              <rect
+                key={n}
+                x={x}
+                y={n === bin ? 5 : 7}
+                width="14"
+                height={n === bin ? 20 : 16}
+                rx="2"
+                fill="var(--accent)"
+                opacity={n === bin ? 1 : 0.16 + n * 0.12}
+                stroke={n === bin ? 'var(--ink)' : 'none'}
+                strokeWidth="1.5"
+              />
+            );
+          })}
+        </svg>
+        <div className="spec-readout-row">
+          <span className="spec-num">Q{bin}</span>
+          <span className="spec-sub">quintile ramp</span>
         </div>
-        <span className="roman-sub">Q{bin} quintile</span>
       </div>
     </SpecimenCell>
   );
@@ -303,9 +439,20 @@ export const Cell727VoronoiParcel: React.FC = () => {
 
   return (
     <SpecimenCell id={727} label="Voronoi Parcel" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap">
-        <span className="num-main" style={{ fontSize: '1.22rem' }}>{seeds} cells</span>
-        <span className="roman-sub">{seeds * 3 - 6} edges max</span>
+      <div className="spec-row">
+        <svg viewBox="0 0 44 42" width="44" height="42" aria-hidden="true">
+          <polygon points="5,6 22,5 19,20 7,22" fill="var(--accent-soft)" stroke="var(--ink)" strokeWidth="1.2" />
+          <polygon points="22,5 39,8 37,24 19,20" fill="var(--track)" opacity="0.35" stroke="var(--ink)" strokeWidth="1.2" />
+          <polygon points="7,22 19,20 26,36 6,36" fill="var(--track)" opacity="0.25" stroke="var(--ink)" strokeWidth="1.2" />
+          <polygon points="19,20 37,24 38,37 26,36" fill="var(--accent)" opacity="0.35" stroke="var(--ink)" strokeWidth="1.2" />
+          {[[13, 13], [29, 14], [15, 29], [29, 30]].map(([cx, cy], i) => (
+            <circle key={i} cx={cx} cy={cy} r="2" fill="var(--accent)" />
+          ))}
+        </svg>
+        <div className="spec-stack" style={{ alignItems: 'flex-start' }}>
+          <span className="spec-num">{seeds}</span>
+          <span className="spec-sub">cells · {seeds * 3 - 6} edg</span>
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -319,9 +466,16 @@ export const Cell728IsochroneRings: React.FC = () => {
 
   return (
     <SpecimenCell id={728} label="Isochrone Rings" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap">
-        <span className="num-main" style={{ fontSize: '1.22rem', color: 'var(--accent)' }}>{mins} min</span>
-        <span className="roman-sub">{(mins * 0.7).toFixed(1)} km reach</span>
+      <div className="spec-row">
+        <svg viewBox="0 0 44 42" width="44" height="42" aria-hidden="true">
+          <path d="M 8 19 Q 18 5 34 11 Q 41 24 27 36 Q 11 38 8 19 Z" fill="var(--accent-soft)" opacity="0.45" stroke="var(--accent)" strokeWidth="1.2" />
+          <path d="M 14 20 Q 20 11 30 15 Q 34 23 25 30 Q 15 31 14 20 Z" fill="var(--accent-soft)" stroke="var(--ink)" strokeWidth="1.1" />
+          <circle cx="22" cy="21" r={2.2 + mins * 0.08} fill="var(--accent)" />
+        </svg>
+        <div className="spec-stack" style={{ alignItems: 'flex-start' }}>
+          <span className="spec-num" style={{ color: 'var(--accent)' }}>{mins}m</span>
+          <span className="spec-sub">{(mins * 0.7).toFixed(1)} km reach</span>
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -335,9 +489,17 @@ export const Cell729TheodoliteArc: React.FC = () => {
 
   return (
     <SpecimenCell id={729} label="Theodolite Arc" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap">
-        <span className="num-main" style={{ fontSize: '1.14rem' }}>47°12′{sec}″</span>
-        <span className="roman-sub">horizontal transit</span>
+      <div className="spec-row">
+        <svg viewBox="0 0 44 42" width="44" height="42" aria-hidden="true">
+          <path d="M 7 31 A 16 16 0 0 1 37 31" fill="none" stroke="var(--ink)" strokeWidth="1.6" />
+          <line x1="22" y1="31" x2={22 + Math.cos(((180 - sec * 2.5) * Math.PI) / 180) * 14} y2={31 - Math.sin(((180 - sec * 2.5) * Math.PI) / 180) * 14} stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" />
+          <rect x="18" y="31" width="8" height="5" rx="1" fill="var(--ink)" />
+          <circle cx="22" cy="31" r="2.2" fill="var(--cell-bg)" stroke="var(--ink)" strokeWidth="1.2" />
+        </svg>
+        <div className="spec-stack" style={{ alignItems: 'flex-start' }}>
+          <span className="spec-num">47°12′{sec}″</span>
+          <span className="spec-sub">transit arc</span>
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -352,9 +514,19 @@ export const Cell730GraticuleMesh: React.FC = () => {
 
   return (
     <SpecimenCell id={730} label="Graticule Mesh °" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap">
-        <span className="num-main" style={{ fontSize: '1.2rem' }}>{step}° × {step}°</span>
-        <span className="roman-sub">{360 / step} meridians</span>
+      <div className="spec-row">
+        <svg viewBox="0 0 42 42" width="42" height="42" aria-hidden="true">
+          <circle cx="21" cy="21" r="16" fill="var(--track)" opacity="0.2" stroke="var(--ink)" strokeWidth="1.4" />
+          <ellipse cx="21" cy="21" rx={step === 5 ? 11 : step === 10 ? 9 : 6} ry="16" fill="none" stroke="var(--accent)" strokeWidth="1.1" />
+          <line x1="21" y1="5" x2="21" y2="37" stroke="var(--ink)" strokeWidth="1" />
+          <line x1="5" y1="21" x2="37" y2="21" stroke="var(--accent)" strokeWidth="1.1" />
+          <path d="M 7 13 Q 21 15 35 13" fill="none" stroke="var(--ink)" strokeWidth="0.9" />
+          <path d="M 7 29 Q 21 27 35 29" fill="none" stroke="var(--ink)" strokeWidth="0.9" />
+        </svg>
+        <div className="spec-stack" style={{ alignItems: 'flex-start' }}>
+          <span className="spec-num">{step}°×{step}°</span>
+          <span className="spec-sub">{360 / step} merid</span>
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -365,17 +537,22 @@ export const Cell731HachureSlope: React.FC = () => {
   const [grade, setGrade] = useState(22);
   const onStep = useCallback(() => setGrade(prev => stepBoundedWalk(prev, 8, 45)), []);
   const loop = useAutonomousLoop({ id: 731, interval: [1550, 2400], onStep });
-  const bars = Math.max(3, Math.round(grade / 6));
+  const bars = Math.max(4, Math.round(grade / 5));
 
   return (
     <SpecimenCell id={731} label="Hachure Slope" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap">
-        <div style={{ display: 'flex', gap: 3 }}>
-          {Array.from({ length: bars }, (_, i) => (
-            <span key={i} style={{ width: 2.5, height: 16, background: 'var(--ink)' }} />
-          ))}
+      <div className="spec-stack is-compact">
+        <svg viewBox="0 0 104 30" width="104" height="30" aria-hidden="true">
+          <path d="M 8 10 Q 52 5 96 10" fill="none" stroke="var(--ink)" strokeWidth="1.4" />
+          {Array.from({ length: bars }, (_, i) => {
+            const x = 14 + i * (76 / Math.max(1, bars - 1));
+            return <line key={i} x1={x} y1="9" x2={x + 2} y2="25" stroke="var(--accent)" strokeWidth={1 + grade / 26} strokeLinecap="round" />;
+          })}
+        </svg>
+        <div className="spec-readout-row">
+          <span className="spec-num">{grade}°</span>
+          <span className="spec-sub">ridge hachure</span>
         </div>
-        <span className="roman-sub">{grade}° ridge slope</span>
       </div>
     </SpecimenCell>
   );
@@ -386,12 +563,21 @@ export const Cell732ChartSounding: React.FC = () => {
   const [m, setM] = useState(14.2);
   const onStep = useCallback(() => setM(prev => Number((stepBoundedWalk(Math.round(prev * 10), 25, 285) / 10).toFixed(1))), []);
   const loop = useAutonomousLoop({ id: 732, interval: [1600, 2500], onStep });
+  const bedY = Math.min(37, 12 + (m / 28.5) * 24);
 
   return (
     <SpecimenCell id={732} label="Chart Sounding" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap">
-        <span className="num-main" style={{ fontSize: '1.22rem', color: m < 6 ? 'var(--accent)' : 'var(--ink)' }}>{Math.floor(m)}<sub style={{ fontSize: '0.75rem' }}>{Math.round((m % 1) * 10)}</sub></span>
-        <span className="roman-sub">meters MLLW</span>
+      <div className="spec-row">
+        <svg viewBox="0 0 44 42" width="44" height="42" aria-hidden="true">
+          <path d="M 4 10 Q 14 7 22 10 T 40 10" fill="none" stroke="var(--accent)" strokeWidth="1.4" />
+          <line x1="22" y1="10" x2="22" y2={bedY} stroke="var(--ink)" strokeWidth="1.3" strokeDasharray="2 2" />
+          <path d={`M 4 ${bedY} Q 22 ${bedY + 4} 40 ${bedY - 2} L 40 39 L 4 39 Z`} fill="var(--track)" opacity="0.4" stroke="var(--ink)" strokeWidth="1.1" />
+          <circle cx="22" cy={bedY} r="2.2" fill={m < 6 ? 'var(--accent)' : 'var(--ink)'} />
+        </svg>
+        <div className="spec-stack" style={{ alignItems: 'flex-start' }}>
+          <span className="spec-num" style={{ color: m < 6 ? 'var(--accent)' : 'var(--ink)' }}>{Math.floor(m)}<sub style={{ fontSize: '0.72em' }}>{Math.round((m % 1) * 10)}</sub>m</span>
+          <span className="spec-sub">MLLW lead</span>
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -405,9 +591,16 @@ export const Cell733NoonLongitude: React.FC = () => {
 
   return (
     <SpecimenCell id={733} label="Noon Longitude" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap">
-        <span className="num-main" style={{ fontSize: '1.22rem' }}>{(min / 4).toFixed(1)}°W</span>
-        <span className="roman-sub">GMT +{min}m</span>
+      <div className="spec-row">
+        <svg viewBox="0 0 44 42" width="44" height="42" aria-hidden="true">
+          <path d="M 10 32 L 22 9 L 34 32 A 22 22 0 0 1 10 32 Z" fill="var(--accent-soft)" stroke="var(--ink)" strokeWidth="1.4" strokeLinejoin="round" />
+          <line x1="22" y1="9" x2="22" y2="34" stroke="var(--accent)" strokeWidth="1.8" />
+          <circle cx="22" cy="8" r="2.8" fill="var(--accent)" />
+        </svg>
+        <div className="spec-stack" style={{ alignItems: 'flex-start' }}>
+          <span className="spec-num">{(min / 4).toFixed(1)}°W</span>
+          <span className="spec-sub">GMT +{min}m</span>
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -421,11 +614,16 @@ export const Cell734HexbinDensity: React.FC = () => {
 
   return (
     <SpecimenCell id={734} label="Hexbin Density" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap" style={{ flexDirection: 'row', gap: 10 }}>
-        <svg viewBox="0 0 38 38" width="34" height="34" aria-hidden="true">
-          <polygon points="19,3 33,11 33,27 19,35 5,27 5,11" fill="var(--accent)" opacity={0.2 + (pts / 100) * 0.75} stroke="var(--ink)" strokeWidth="1.4" />
+      <div className="spec-row">
+        <svg viewBox="0 0 42 42" width="42" height="42" aria-hidden="true">
+          <polygon points="21,4 35,12 35,28 21,36 7,28 7,12" fill="var(--accent)" opacity={0.18 + (pts / 100) * 0.72} stroke="var(--ink)" strokeWidth="1.4" />
+          <polygon points="21,11 29,15.5 29,24.5 21,29 13,24.5 13,15.5" fill="none" stroke="var(--ink)" strokeWidth="0.9" strokeDasharray="2 1.5" />
+          <circle cx="21" cy="20" r="2.2" fill="var(--ink)" />
         </svg>
-        <span className="gauge-val">{pts}pt</span>
+        <div className="spec-stack" style={{ alignItems: 'flex-start' }}>
+          <span className="spec-num">{pts}pt</span>
+          <span className="spec-sub">bin density</span>
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -436,12 +634,23 @@ export const Cell735AntipodeMirror: React.FC = () => {
   const [lat, setLat] = useState(38);
   const onStep = useCallback(() => setLat(prev => stepBoundedWalk(prev, 10, 62)), []);
   const loop = useAutonomousLoop({ id: 735, interval: [1650, 2550], onStep });
+  const rad = (lat * Math.PI) / 180;
+  const dx = Math.cos(rad) * 14;
+  const dy = Math.sin(rad) * 14;
 
   return (
     <SpecimenCell id={735} label="Antipode Mirror" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap">
-        <span className="num-main" style={{ fontSize: '1.14rem' }}>{lat}°N ↔ {lat}°S</span>
-        <span className="roman-sub">180° opposite</span>
+      <div className="spec-row">
+        <svg viewBox="0 0 42 42" width="42" height="42" aria-hidden="true">
+          <circle cx="21" cy="21" r="15" fill="var(--track)" opacity="0.24" stroke="var(--ink)" strokeWidth="1.3" />
+          <line x1={21 - dx} y1={21 - dy} x2={21 + dx} y2={21 + dy} stroke="var(--accent)" strokeWidth="1.6" strokeDasharray="2 2" />
+          <circle cx={21 - dx} cy={21 - dy} r="2.6" fill="var(--ink)" />
+          <circle cx={21 + dx} cy={21 + dy} r="2.6" fill="var(--accent)" />
+        </svg>
+        <div className="spec-stack" style={{ alignItems: 'flex-start' }}>
+          <span className="spec-num">{lat}°N↔S</span>
+          <span className="spec-sub">180° chord</span>
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -455,9 +664,17 @@ export const Cell736ClosedTraverse: React.FC = () => {
 
   return (
     <SpecimenCell id={736} label="Closed Traverse" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap">
-        <span className="num-main" style={{ fontSize: '1.2rem' }}>1:{misclose}k</span>
-        <span className="roman-sub">Bowditch precision</span>
+      <div className="spec-row">
+        <svg viewBox="0 0 44 42" width="44" height="42" aria-hidden="true">
+          <polygon points="9,12 29,7 37,25 20,35 7,27" fill="var(--accent-soft)" stroke="var(--ink)" strokeWidth="1.4" strokeLinejoin="round" />
+          {[[9, 12], [29, 7], [37, 25], [20, 35], [7, 27]].map(([cx, cy], i) => (
+            <circle key={i} cx={cx} cy={cy} r="2.2" fill={i === 0 ? 'var(--accent)' : 'var(--ink)'} />
+          ))}
+        </svg>
+        <div className="spec-stack" style={{ alignItems: 'flex-start' }}>
+          <span className="spec-num">1:{misclose}k</span>
+          <span className="spec-sub">Bowditch</span>
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -471,13 +688,16 @@ export const Cell737LiDARDEMGrid: React.FC = () => {
 
   return (
     <SpecimenCell id={737} label="LiDAR DEM Grid" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap" style={{ flexDirection: 'row', gap: 10 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 10px)', gap: 2 }}>
+      <div className="spec-row">
+        <svg viewBox="0 0 42 42" width="42" height="42" aria-hidden="true">
           {cells.map((v, i) => (
-            <span key={i} style={{ width: 10, height: 10, borderRadius: 2, background: 'var(--accent)', opacity: (v - 5) / 32 }} />
+            <rect key={i} x={5 + (i % 3) * 11} y={5 + Math.floor(i / 3) * 11} width="9.5" height="9.5" rx="2" fill="var(--accent)" opacity={Math.max(0.18, (v - 5) / 32)} stroke="var(--ink)" strokeWidth="0.6" />
           ))}
+        </svg>
+        <div className="spec-stack" style={{ alignItems: 'flex-start' }}>
+          <span className="spec-num">{Math.max(...cells)}m</span>
+          <span className="spec-sub">3×3 DEM peak</span>
         </div>
-        <span className="gauge-val">{Math.max(...cells)}m</span>
       </div>
     </SpecimenCell>
   );
@@ -488,12 +708,24 @@ export const Cell738AmphidromicM2: React.FC = () => {
   const [hr, setHr] = useState(3);
   const onStep = useCallback(() => setHr(h => (h >= 12 ? 1 : h + 2)), []);
   const loop = useAutonomousLoop({ id: 738, interval: [1400, 2200], onStep });
+  const rot = hr * 30;
 
   return (
     <SpecimenCell id={738} label="Amphidromic M2" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap">
-        <span className="num-main" style={{ fontSize: '1.2rem' }}>+{hr}h M2</span>
-        <span className="roman-sub">{hr * 30}° cotidal</span>
+      <div className="spec-row">
+        <svg viewBox="0 0 42 42" width="42" height="42" aria-hidden="true">
+          <circle cx="21" cy="21" r="16" fill="var(--track)" opacity="0.22" stroke="var(--ink)" strokeWidth="1.2" />
+          {[0, 60, 120, 180, 240, 300].map(a => {
+            const r = (a * Math.PI) / 180;
+            return <line key={a} x1="21" y1="21" x2={21 + 15 * Math.cos(r)} y2={21 + 15 * Math.sin(r)} stroke="var(--line)" strokeWidth="0.9" />;
+          })}
+          <line x1="21" y1="21" x2="21" y2="5" transform={`rotate(${rot} 21 21)`} stroke="var(--accent)" strokeWidth="2.3" strokeLinecap="round" style={{ transition: 'transform 0.35s ease' }} />
+          <circle cx="21" cy="21" r="2.6" fill="var(--ink)" />
+        </svg>
+        <div className="spec-stack" style={{ alignItems: 'flex-start' }}>
+          <span className="spec-num">+{hr}h</span>
+          <span className="spec-sub">{rot}° cotidal</span>
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -507,9 +739,16 @@ export const Cell739DayTerminator: React.FC = () => {
 
   return (
     <SpecimenCell id={739} label="Day Terminator" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap">
-        <span className="num-main" style={{ fontSize: '1.18rem' }}>{tilt >= 0 ? `+${tilt}` : tilt}°</span>
-        <span className="roman-sub">solar declin</span>
+      <div className="spec-row">
+        <svg viewBox="0 0 42 42" width="42" height="42" aria-hidden="true">
+          <circle cx="21" cy="21" r="15" fill="var(--cell-bg)" stroke="var(--ink)" strokeWidth="1.4" />
+          <path d={`M 21 6 A 15 15 0 0 1 21 36 C ${21 + tilt * 0.35} 30 ${21 - tilt * 0.35} 12 21 6 Z`} fill="var(--ink)" opacity="0.72" />
+          <circle cx="21" cy="21" r="15" fill="none" stroke="var(--accent)" strokeWidth="0.9" strokeDasharray="3 2" />
+        </svg>
+        <div className="spec-stack" style={{ alignItems: 'flex-start' }}>
+          <span className="spec-num">{tilt >= 0 ? `+${tilt}` : tilt}°</span>
+          <span className="spec-sub">solar declin</span>
+        </div>
       </div>
     </SpecimenCell>
   );
@@ -520,12 +759,22 @@ export const Cell740MapZFoldPanels: React.FC = () => {
   const [panels, setPanels] = useState(6);
   const onStep = useCallback(() => setPanels(p => (p >= 10 ? 4 : p + 2)), []);
   const loop = useAutonomousLoop({ id: 740, interval: [1450, 2250], onStep });
+  const count = Math.min(6, Math.max(4, Math.round(panels * 0.7)));
 
   return (
     <SpecimenCell id={740} label="Map Z-Fold Panels" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div className="fib-wrap">
-        <span className="num-main" style={{ fontSize: '1.2rem' }}>{panels} panels</span>
-        <span className="roman-sub">accordion pocket</span>
+      <div className="spec-stack is-compact">
+        <svg viewBox="0 0 104 30" width="104" height="30" aria-hidden="true">
+          {Array.from({ length: count }, (_, i) => {
+            const x = 14 + i * 13;
+            const y = i % 2 === 0 ? 5 : 9;
+            return <polygon key={i} points={`${x},${y} ${x + 13},${i % 2 === 0 ? 9 : 5} ${x + 13},${i % 2 === 0 ? 25 : 21} ${x},${i % 2 === 0 ? 21 : 25}`} fill={i % 2 === 0 ? 'var(--accent-soft)' : 'var(--cell-bg)'} stroke="var(--ink)" strokeWidth="1.2" strokeLinejoin="round" />;
+          })}
+        </svg>
+        <div className="spec-readout-row">
+          <span className="spec-num">{panels}</span>
+          <span className="spec-sub">Z-fold panels</span>
+        </div>
       </div>
     </SpecimenCell>
   );

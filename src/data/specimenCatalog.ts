@@ -638,7 +638,7 @@ const RAW_ENTRIES: Array<[number, string, Exclude<SpecimenCategoryId, 'all'>]> =
 
   // 501–530 Geology & Tectonics
   [501, 'Fault Slip cm', 'geology-tectonics'],
-  [502, 'Richter Mag M', 'geology-tectonics'],
+  [502, 'Richter Magnitude', 'geology-tectonics'],
   [503, 'Mohs Hardness', 'geology-tectonics'],
   [504, 'Core Stratum m', 'geology-tectonics'],
   [505, 'Magma Sill kPa', 'geology-tectonics'],
@@ -1149,7 +1149,7 @@ const RAW_ENTRIES: Array<[number, string, Exclude<SpecimenCategoryId, 'all'>]> =
   [980, 'Entropy ΔS J/K', 'thermal-cryo'],
 
   // 981–1000 Millennium Finale
-  [981, 'Babylonian Sexag', 'millennium-finale'],
+  [981, 'Babylonian Base-60', 'millennium-finale'],
   [982, 'Cistercian Glyph', 'millennium-finale'],
   [983, 'Abjad Gematria', 'millennium-finale'],
   [984, 'Pascal Row Sum', 'millennium-finale'],
@@ -1163,10 +1163,10 @@ const RAW_ENTRIES: Array<[number, string, Exclude<SpecimenCategoryId, 'all'>]> =
   [992, 'Mandelbrot |z|', 'millennium-finale'],
   [993, 'Lorenz Wing Step', 'millennium-finale'],
   [994, 'Lo Shu Magic 15', 'millennium-finale'],
-  [995, 'Euler V−E+F=2', 'millennium-finale'],
+  [995, 'Euler Formula', 'millennium-finale'],
   [996, 'Twin Prime Jump', 'millennium-finale'],
   [997, 'Ulam Diagonal', 'millennium-finale'],
-  [998, 'Continued Fract', 'millennium-finale'],
+  [998, 'Continued Fraction', 'millennium-finale'],
   [999, 'Countdown to 1K', 'millennium-finale'],
   [1000, 'Millennium', 'millennium-finale']
 ];

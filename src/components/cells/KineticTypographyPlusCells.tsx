@@ -341,16 +341,46 @@ export const Cell108BlurDissolve: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div
-        className="num-main"
-        style={{
-          filter: blurring ? 'blur(7px)' : 'blur(0px)',
-          opacity: blurring ? 0.2 : 1,
-          transform: `scale(${blurring ? 1.15 : 1})`,
-          transition: `filter ${0.22 * loop.speedMul}s ease, opacity ${0.22 * loop.speedMul}s ease, transform ${0.22 * loop.speedMul}s ease`
-        }}
-      >
-        {val}
+      <div className="spec-stack">
+        <div
+          style={{
+            position: 'relative',
+            width: 78,
+            height: 48,
+            borderRadius: 24,
+            border: `1.5px solid ${blurring ? 'var(--accent)' : 'var(--cell-border)'}`,
+            background: 'var(--control-track)',
+            display: 'grid',
+            placeItems: 'center',
+            transition: `border-color ${0.22 * loop.speedMul}s ease`
+          }}
+        >
+          <span
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              inset: 3,
+              borderRadius: 20,
+              border: '1px dashed var(--line)',
+              opacity: blurring ? 0.85 : 0.45,
+              transform: `scale(${blurring ? 0.92 : 1})`,
+              transition: `transform ${0.22 * loop.speedMul}s ease, opacity 0.2s ease`
+            }}
+          />
+          <div
+            className="num-main"
+            style={{
+              fontSize: '1.5rem',
+              filter: blurring ? 'blur(5px)' : 'blur(0px)',
+              opacity: blurring ? 0.25 : 1,
+              transform: `scale(${blurring ? 1.12 : 1})`,
+              transition: `filter ${0.22 * loop.speedMul}s ease, opacity ${0.22 * loop.speedMul}s ease, transform ${0.22 * loop.speedMul}s ease`
+            }}
+          >
+            {val}
+          </div>
+        </div>
+        <span className="spec-sub">{blurring ? 'defocus' : 'locked f/1.8'}</span>
       </div>
     </SpecimenCell>
   );

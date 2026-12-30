@@ -6,7 +6,7 @@ import { CELL_REGISTRY } from '../data/cellRegistry';
 import { SpecimenPreviewScope } from '../context/SpecimenContext';
 import { chunkEntriesIntoRows } from '../utils/numberMotion';
 
-const PREVIEW_ROW_ESTIMATE_PX = 162;
+const PREVIEW_ROW_ESTIMATE_PX = 168;
 const PREVIEW_ROW_GAP_PX = 8;
 const PREVIEW_OVERSCAN_ROWS = 2;
 

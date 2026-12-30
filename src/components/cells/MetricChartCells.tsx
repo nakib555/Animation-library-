@@ -202,6 +202,7 @@ export const Cell22Sparkline: React.FC = () => {
   const polyPoints = coords
     .map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`)
     .join(' ');
+  const areaPoints = `4,52 ${polyPoints} ${coords[coords.length - 1][0].toFixed(1)},52`;
   const last = coords[coords.length - 1];
 
   return (
@@ -213,7 +214,11 @@ export const Cell22Sparkline: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <svg className="spark-svg" viewBox="0 0 130 58" aria-hidden="true">
+      <svg className="spark-svg no-svg-trans" viewBox="0 0 130 58" aria-hidden="true">
+        {[14, 30, 46].map(y => (
+          <line key={y} x1="4" y1={y} x2="98" y2={y} stroke="var(--line)" strokeWidth="0.7" strokeDasharray="2 2.5" opacity="0.55" />
+        ))}
+        <polygon points={areaPoints} fill="var(--accent-soft)" />
         <polyline
           fill="none"
           stroke="var(--ink)"
@@ -222,9 +227,10 @@ export const Cell22Sparkline: React.FC = () => {
           strokeLinejoin="round"
           points={polyPoints}
         />
-        <circle cx={last[0]} cy={last[1].toFixed(1)} r="3.4" fill="var(--accent)" />
+        <circle cx={last[0]} cy={last[1].toFixed(1)} r="5.5" fill="var(--accent-soft)" />
+        <circle cx={last[0]} cy={last[1].toFixed(1)} r="3.2" fill="var(--accent)" stroke="var(--cell-bg)" strokeWidth="1" />
         <text
-          x="103"
+          x="104"
           y={(last[1] + 4).toFixed(1)}
           fontSize="12"
           fontWeight="800"

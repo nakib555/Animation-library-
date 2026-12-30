@@ -93,7 +93,7 @@ const SpecimenWorkspace: React.FC = () => {
             <p className="empty-specimen-title">
               No boxes match {searchQuery ? `“${searchQuery}”` : 'this filter'}.
             </p>
-            <button type="button" className="btn is-active" onClick={resetFilters}>
+            <button type="button" className="btn btn-primary" onClick={resetFilters}>
               Reset Filters
             </button>
           </div>

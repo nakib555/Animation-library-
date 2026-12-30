@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { Pause, Play } from 'lucide-react';
 import { useSpecimen } from '../context/SpecimenContext';
 import { computeViewportCircleDelayMs } from '../utils/numberMotion';
 
@@ -32,15 +33,76 @@ export const SpecimenCell: React.FC<SpecimenCellProps> = ({
     if (!el) return () => {};
     const fib = el.querySelector('.fib-wrap') as HTMLElement | null;
     const stage = el.querySelector('.cell-stage-btn') as HTMLElement | null;
-    const richMediaSelector =
-      'svg, canvas, button, input, .progress-bar, .bars-wrap, [class*="-track"], [class*="-bar"], [class*="-lane"], [class*="-grid"], [class*="-ring"], [class*="-meter"], [class*="-dot"], [class*="-pip"], [class*="-gauge"], [class*="-wave"], [class*="-dial"], .odo-col, .flip-card, .slot-reel';
+    const richMediaSelector = [
+      'svg',
+      'canvas',
+      'button',
+      'input',
+      '.progress-bar',
+      '.bars-wrap',
+      '[class*="-track"]',
+      '[class*="-bar"]',
+      '[class*="-lane"]',
+      '[class*="-grid"]',
+      '[class*="-ring"]',
+      '[class*="-meter"]',
+      '[class*="-dot"]',
+      '[class*="-pip"]',
+      '[class*="-gauge"]',
+      '[class*="-wave"]',
+      '[class*="-dial"]',
+      '.odo-box',
+      '.odo-col',
+      '.flip-group',
+      '.flip-card',
+      '.slot-window',
+      '.slot-reel',
+      '.droll-wrap',
+      '.c01-wrap',
+      '.c06-wrap',
+      '.mblur-box',
+      '.push-box',
+      '.pop-wrap',
+      '.pop-anim',
+      '.pop-scale',
+      '.retype-wrap',
+      '.stagger-stage',
+      '.bigcount-wrap',
+      '.delta-wrap',
+      '.price-wrap',
+      '.ghost-stage',
+      '.split-reveal-box',
+      '.mirror-wrap',
+      '.wipe-num',
+      '.outline-fill-wrap',
+      '.nixie-tube',
+      '.crt-screen',
+      '.vfd-bezel',
+      '.glitch-slice-wrap',
+      '.reticle-box',
+      '.spot-stage',
+      '.cube-scene',
+      '.tube-sign',
+      '.tunnel-stage',
+      '.tilt-perspective',
+      '.origami-sheet',
+      '.chroma-wrap',
+      '.blinds-box',
+      '.spec-svg',
+      '.spec-eq',
+      '.spec-type-stage',
+      '.skew-stage',
+      '.wipe-stage',
+      '.outline-stage',
+      '.woodblock-chop'
+    ].join(', ');
     const isPlainFib = Boolean(fib) && !fib?.querySelector(richMediaSelector);
     const hasInlineMotion = (node: HTMLElement | null) => {
       if (!node) return false;
       const styled = node.querySelectorAll<HTMLElement>('[style]');
       for (let i = 0; i < styled.length; i++) {
         const s = styled[i].style;
-        if (s.transition || s.animation || s.transform) return true;
+        if (s.transition || s.animation || s.transform || s.filter) return true;
       }
       return false;
     };
@@ -63,10 +125,13 @@ export const SpecimenCell: React.FC<SpecimenCellProps> = ({
     if (typeof el.animate === 'function') {
       el.animate(
         [
-          { borderColor: 'var(--accent)', boxShadow: '0 0 0 2px var(--accent-soft)' },
+          {
+            borderColor: 'var(--accent)',
+            boxShadow: '0 0 0 2px var(--accent-soft), 0 8px 20px -10px var(--accent-soft)'
+          },
           { borderColor: 'var(--cell-border)', boxShadow: 'var(--cell-shadow)' }
         ],
-        { duration: 360, easing: 'ease-out' }
+        { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
       );
     }
   }, [flashKey]);
@@ -125,7 +190,11 @@ export const SpecimenCell: React.FC<SpecimenCellProps> = ({
           aria-pressed={paused}
           title={paused ? `Resume ${label}` : `Pause ${label}`}
         >
-          {paused ? '▶' : '⏸'}
+          {paused ? (
+            <Play size={10} strokeWidth={2.4} fill="currentColor" aria-hidden="true" />
+          ) : (
+            <Pause size={10} strokeWidth={2.4} aria-hidden="true" />
+          )}
         </button>
       </div>
 

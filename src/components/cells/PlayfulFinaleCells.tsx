@@ -3,7 +3,6 @@ import {
   SpecimenCell } from '../SpecimenCell';
 import { useAutonomousLoop } from '../../hooks/useAutonomousLoop';
 import { computePolygonPoints,
-  pickOther,
   randInt,
   stepBoundedWalk
 } from '../../utils/numberMotion';
@@ -28,13 +27,26 @@ export const Cell189PianoOctave: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div className="fib-wrap">
-        <div className="piano-keys" aria-hidden="true">
+      <div className="spec-stack is-compact">
+        <svg viewBox="0 0 88 32" width="84" height="30" className="spec-svg" aria-hidden="true">
           {notes.map((_, i) => (
-            <span key={i} className={`piano-key${i === noteIdx ? ' active' : ''}`} />
+            <rect
+              key={i}
+              x={4 + i * 11.5}
+              y="2"
+              width="10.2"
+              height="27"
+              rx="2"
+              fill={i === noteIdx ? 'var(--accent)' : 'var(--cell-bg)'}
+              stroke="var(--ink)"
+              strokeWidth="1"
+            />
           ))}
-        </div>
-        <span className="roman-sub">{notes[noteIdx]} · +{noteIdx + 1}</span>
+          {[0, 1, 3, 4, 5].map(i => (
+            <rect key={`b-${i}`} x={11.5 + i * 11.5} y="2" width="6" height="16" rx="1.2" fill="var(--ink)" />
+          ))}
+        </svg>
+        <span className="spec-sub">{notes[noteIdx]} · +{noteIdx + 1}</span>
       </div>
     </SpecimenCell>
   );
@@ -95,6 +107,13 @@ export const Cell191BowlingPins: React.FC = () => {
 
   const loop = useAutonomousLoop({ id: 191, interval: [1650, 2650], onStep });
 
+  const pinCoords: Array<[number, number]> = [
+    [24, 34],
+    [18, 25], [30, 25],
+    [12, 16], [24, 16], [36, 16],
+    [6, 7], [18, 7], [30, 7], [42, 7]
+  ];
+
   return (
     <SpecimenCell
       id={191}
@@ -104,13 +123,27 @@ export const Cell191BowlingPins: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div className="fib-wrap">
-        <div className="pins-grid" aria-hidden="true">
-          {Array.from({ length: 10 }, (_, i) => (
-            <span key={i} className={`bowling-pin${i < standing ? ' up' : ''}`} />
-          ))}
+      <div className="spec-row" style={{ gap: 10 }}>
+        <svg viewBox="0 0 48 42" width="44" height="38" className="spec-svg" aria-hidden="true">
+          {pinCoords.map(([x, y], i) => {
+            const up = i < standing;
+            return (
+              <circle
+                key={i}
+                cx={x}
+                cy={y}
+                r={up ? 3.8 : 2.6}
+                fill={up ? 'var(--cell-bg)' : 'var(--track)'}
+                stroke={up ? 'var(--accent)' : 'var(--line)'}
+                strokeWidth={up ? 1.5 : 0.9}
+              />
+            );
+          })}
+        </svg>
+        <div className="spec-readout-col is-left">
+          <span className="spec-readout is-md">{standing}/10</span>
+          <span className="spec-sub">pins up</span>
         </div>
-        <span className="gauge-val">{standing}/10</span>
       </div>
     </SpecimenCell>
   );
@@ -184,22 +217,33 @@ export const Cell193ChessKnight: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div className="fib-wrap">
-        <div className="knight-board" aria-hidden="true">
+      <div className="spec-row" style={{ gap: 10 }}>
+        <svg viewBox="0 0 44 44" width="42" height="42" className="spec-svg" aria-hidden="true">
+          <rect x="2" y="2" width="40" height="40" rx="3" fill="none" stroke="var(--ink)" strokeWidth="1.2" />
           {Array.from({ length: 16 }, (_, i) => {
+            const x = 2 + (i % 4) * 10;
+            const y = 2 + Math.floor(i / 4) * 10;
             const dark = (Math.floor(i / 4) + (i % 4)) % 2 === 1;
             const here = i === pos;
             return (
-              <span
+              <rect
                 key={i}
-                className={`k-sq${dark ? ' dark' : ''}${here ? ' here' : ''}`}
-              >
-                {here ? '♞' : ''}
-              </span>
+                x={x}
+                y={y}
+                width="10"
+                height="10"
+                fill={here ? 'var(--accent)' : dark ? 'var(--track)' : 'var(--cell-bg)'}
+              />
             );
           })}
+          <text x={(7 + (pos % 4) * 10)} y={(9.8 + Math.floor(pos / 4) * 10)} textAnchor="middle" fontSize="8" fill="var(--accent-ink)">
+            ♞
+          </text>
+        </svg>
+        <div className="spec-readout-col is-left">
+          <span className="spec-readout is-md">#{step + 1}</span>
+          <span className="spec-sub">L-hop</span>
         </div>
-        <span className="roman-sub">move #{step + 1}</span>
       </div>
     </SpecimenCell>
   );
@@ -226,9 +270,14 @@ export const Cell194BeaconFlash: React.FC = () => {
       onTogglePause={loop.togglePause}
       onTrigger={() => loop.trigger(true)}
     >
-      <div className="fib-wrap">
-        <span className={`beacon-lamp${lit ? ' lit' : ''}`} aria-hidden="true" />
-        <span className="gauge-val">Pulse {count}</span>
+      <div className="spec-stack is-compact">
+        <svg viewBox="0 0 60 36" width="56" height="34" className="spec-svg" aria-hidden="true">
+          <circle cx="30" cy="20" r="15" fill="none" stroke="var(--accent)" strokeWidth="1.2" opacity={lit ? 0.55 : 0.12} strokeDasharray="3 2" />
+          <circle cx="30" cy="20" r="10" fill={lit ? 'var(--accent-soft)' : 'none'} />
+          <path d="M 22 26 A 8 8 0 0 1 38 26 Z" fill={lit ? 'var(--accent)' : 'var(--muted)'} stroke="var(--ink)" strokeWidth="1.2" />
+          <rect x="19" y="26" width="22" height="5" rx="2" fill="var(--ink)" />
+        </svg>
+        <span className="spec-readout">Pulse {count}</span>
       </div>
     </SpecimenCell>
   );
@@ -294,6 +343,8 @@ export const Cell196RopeTension: React.FC = () => {
     >
       <div className="fib-wrap">
         <svg viewBox="0 0 92 40" width="86" height="36" aria-hidden="true">
+          <line x1="6" y1="12" x2="86" y2="12" stroke="var(--line)" strokeWidth="0.9" strokeDasharray="2 2" />
+          <line x1="46" y1="12" x2="46" y2={12 + sag * 0.5} stroke="var(--accent-2)" strokeWidth="1.2" />
           <path
             d={`M 6 12 Q 46 ${12 + sag} 86 12`}
             fill="none"
@@ -301,6 +352,7 @@ export const Cell196RopeTension: React.FC = () => {
             strokeWidth="2.4"
             strokeLinecap="round"
           />
+          <circle cx="46" cy={12 + sag * 0.5} r="2.2" fill="var(--accent-2)" />
           <circle cx="6" cy="12" r="3" fill="var(--accent)" />
           <circle cx="86" cy="12" r="3" fill="var(--accent)" />
         </svg>
@@ -410,13 +462,18 @@ export const Cell199GalaxySpiral: React.FC = () => {
     >
       <div className="fib-wrap">
         <svg viewBox="0 0 80 48" width="76" height="44" aria-hidden="true">
+          <rect x="11" y="5" width="58" height="38" rx="3" fill="none" stroke="var(--line)" strokeWidth="0.8" strokeDasharray="2 2" />
+          <line x1="40" y1="5" x2="40" y2="43" stroke="var(--line)" strokeWidth="0.7" opacity="0.6" />
+          <line x1="11" y1="24" x2="69" y2="24" stroke="var(--line)" strokeWidth="0.7" opacity="0.6" />
           <polyline
             points={pts.join(' ')}
             fill="none"
             stroke="var(--accent)"
             strokeWidth="1.9"
+            strokeLinecap="round"
             strokeLinejoin="round"
           />
+          <circle cx={(40 + 26 * Math.sin(fx * 0.6 + 0.4)).toFixed(1)} cy={(24 + 17 * Math.sin(fy * 0.6)).toFixed(1)} r="2.6" fill="var(--accent-2)" />
         </svg>
         <span className="roman-sub">{label}</span>
       </div>

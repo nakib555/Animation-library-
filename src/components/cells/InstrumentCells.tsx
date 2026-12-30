@@ -131,8 +131,22 @@ export const Cell14Countdown: React.FC = () => {
       onTrigger={() => loop.trigger(true)}
     >
       <div className="ring-box">
-        <svg viewBox="0 0 74 74" aria-hidden="true">
+        <svg className="no-svg-trans" viewBox="0 0 74 74" aria-hidden="true">
           <circle cx="37" cy="37" r="28" fill="none" stroke="var(--track)" strokeWidth="5" />
+          <g stroke="var(--muted)" strokeOpacity="0.45" strokeWidth="1.1">
+            {Array.from({ length: 12 }, (_, i) => {
+              const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+              return (
+                <line
+                  key={i}
+                  x1={(37 + 21 * Math.cos(a)).toFixed(1)}
+                  y1={(37 + 21 * Math.sin(a)).toFixed(1)}
+                  x2={(37 + 23.5 * Math.cos(a)).toFixed(1)}
+                  y2={(37 + 23.5 * Math.sin(a)).toFixed(1)}
+                />
+              );
+            })}
+          </g>
           <circle
             cx="37"
             cy="37"
@@ -225,8 +239,22 @@ export const Cell16Ring: React.FC = () => {
       onTrigger={() => loop.trigger(true)}
     >
       <div className="ring-box">
-        <svg viewBox="0 0 74 74" aria-hidden="true">
+        <svg className="no-svg-trans" viewBox="0 0 74 74" aria-hidden="true">
           <circle cx="37" cy="37" r="28" fill="none" stroke="var(--track)" strokeWidth="6" />
+          <g stroke="var(--muted)" strokeOpacity="0.4" strokeWidth="1.1">
+            {Array.from({ length: 10 }, (_, i) => {
+              const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
+              return (
+                <line
+                  key={i}
+                  x1={(37 + 20.5 * Math.cos(a)).toFixed(1)}
+                  y1={(37 + 20.5 * Math.sin(a)).toFixed(1)}
+                  x2={(37 + 23 * Math.cos(a)).toFixed(1)}
+                  y2={(37 + 23 * Math.sin(a)).toFixed(1)}
+                />
+              );
+            })}
+          </g>
           <circle
             cx="37"
             cy="37"
@@ -289,7 +317,7 @@ export const Cell17Gauge: React.FC = () => {
       onTrigger={() => loop.trigger(true)}
     >
       <div className="gauge-wrap">
-        <svg className="gauge-svg" viewBox="0 0 120 68" aria-hidden="true">
+        <svg className="gauge-svg no-svg-trans" viewBox="0 0 120 68" aria-hidden="true">
           <path
             d="M 18 58 A 42 42 0 0 1 102 58"
             fill="none"
@@ -389,7 +417,7 @@ export const Cell18Stopwatch: React.FC = () => {
           aria-label={manualPaused ? 'Resume stopwatch' : 'Pause stopwatch'}
           title={manualPaused ? 'Resume stopwatch' : 'Pause stopwatch'}
         >
-          <svg className="sw-svg" viewBox="0 0 60 66" aria-hidden="true">
+          <svg className="sw-svg no-svg-trans" viewBox="0 0 60 66" aria-hidden="true">
             <rect x="25" y="4" width="10" height="4" rx="1.5" fill="var(--ink)" />
             <line x1="30" y1="8" x2="30" y2="12" stroke="var(--ink)" strokeWidth="3" />
             <line
@@ -402,6 +430,20 @@ export const Cell18Stopwatch: React.FC = () => {
               strokeLinecap="round"
             />
             <circle cx="30" cy="36" r="23" fill="none" stroke="var(--ink)" strokeWidth="2.4" />
+            <g stroke="var(--muted)" strokeOpacity="0.55" strokeWidth="1.1">
+              {Array.from({ length: 12 }, (_, i) => {
+                const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+                return (
+                  <line
+                    key={i}
+                    x1={(30 + 18 * Math.cos(a)).toFixed(1)}
+                    y1={(36 + 18 * Math.sin(a)).toFixed(1)}
+                    x2={(30 + 21 * Math.cos(a)).toFixed(1)}
+                    y2={(36 + 21 * Math.sin(a)).toFixed(1)}
+                  />
+                );
+              })}
+            </g>
             <g transform={`rotate(${deg} 30 36)`}>
               <line
                 x1="30"
