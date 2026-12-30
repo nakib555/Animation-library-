@@ -65,7 +65,17 @@ export const Cell443LoomShuttle: React.FC = () => {
           {Array.from({ length: 11 }, (_, i) => (
             <line key={i} x1={8 + i * 7.6} y1="4" x2={8 + i * 7.6} y2="26" stroke="var(--track)" strokeWidth="1.5" />
           ))}
-          <ellipse cx={dir === 1 ? 72 : 20} cy="15" rx="9" ry="4" fill="var(--accent)" style={{ transition: 'cx 0.4s ease' }} />
+          <ellipse
+            cx="20"
+            cy="15"
+            rx="9"
+            ry="4"
+            fill="var(--accent)"
+            style={{
+              transform: `translateX(${dir === 1 ? 52 : 0}px)`,
+              transition: `transform ${0.42 * loop.speedMul}s cubic-bezier(0.22, 1, 0.36, 1)`
+            }}
+          />
         </svg>
         <span className="roman-sub">pick #{pick}</span>
       </div>

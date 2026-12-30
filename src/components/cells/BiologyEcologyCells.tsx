@@ -282,7 +282,17 @@ export const Cell422WhaleDive: React.FC = () => {
       <div className="fib-wrap" style={{ flexDirection: 'row', gap: 10 }}>
         <svg viewBox="0 0 44 44" width="40" height="40" aria-hidden="true">
           <rect x="4" y="6" width="36" height="32" rx="3" fill="#0ea5e9" opacity="0.2" />
-          <ellipse cx="22" cy={y} rx="10" ry="4" fill="var(--ink)" style={{ transition: 'cy 0.55s ease' }} />
+          <ellipse
+            cx="22"
+            cy="8"
+            rx="10"
+            ry="4"
+            fill="var(--ink)"
+            style={{
+              transform: `translateY(${Math.round((depth / 1200) * 28)}px)`,
+              transition: `transform ${0.55 * loop.speedMul}s cubic-bezier(0.22, 1, 0.36, 1)`
+            }}
+          />
         </svg>
         <span className="num-main" style={{ fontSize: '1.05rem' }}>{depth}m</span>
       </div>
@@ -302,7 +312,19 @@ export const Cell423SeedSproutDay: React.FC = () => {
       <div className="fib-wrap" style={{ flexDirection: 'row', gap: 10 }}>
         <svg viewBox="0 0 44 44" width="40" height="40" aria-hidden="true">
           <line x1="6" y1="36" x2="38" y2="36" stroke="var(--ink)" strokeWidth="2" />
-          <line x1="22" y1="36" x2="22" y2={36 - h} stroke="var(--green)" strokeWidth="2.4" style={{ transition: 'all 0.45s ease' }} />
+          <line
+            x1="22"
+            y1="36"
+            x2="22"
+            y2="12"
+            stroke="var(--green)"
+            strokeWidth="2.4"
+            style={{
+              transformOrigin: '22px 36px',
+              transform: `scaleY(${(day / 8).toFixed(3)})`,
+              transition: `transform ${0.45 * loop.speedMul}s cubic-bezier(0.22, 1, 0.36, 1)`
+            }}
+          />
           {day >= 4 && <ellipse cx="17" cy={36 - h + 2} rx="4" ry="2" fill="var(--green)" />}
           {day >= 6 && <ellipse cx="27" cy={36 - h + 2} rx="4" ry="2" fill="var(--green)" />}
         </svg>
@@ -648,7 +670,19 @@ export const Cell438BiomassCO2: React.FC = () => {
     <SpecimenCell id={438} label="Biomass CO2 kg" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
       <div className="fib-wrap" style={{ flexDirection: 'row', gap: 10 }}>
         <svg viewBox="0 0 44 44" width="40" height="40" aria-hidden="true">
-          <circle cx="22" cy="22" r={r} fill="var(--green)" opacity="0.75" style={{ transition: 'r 0.45s ease' }} />
+          <circle
+            cx="22"
+            cy="22"
+            r="19"
+            fill="var(--green)"
+            opacity="0.75"
+            style={{
+              transformBox: 'fill-box',
+              transformOrigin: 'center',
+              transform: `scale(${(r / 19).toFixed(3)})`,
+              transition: `transform ${0.45 * loop.speedMul}s cubic-bezier(0.22, 1, 0.36, 1)`
+            }}
+          />
         </svg>
         <span className="num-main" style={{ fontSize: '1.05rem' }}>{kg}kg</span>
       </div>

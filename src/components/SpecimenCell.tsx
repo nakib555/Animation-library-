@@ -31,12 +31,25 @@ export const SpecimenCell: React.FC<SpecimenCellProps> = ({
     const el = articleRef.current;
     if (!el) return () => {};
     const fib = el.querySelector('.fib-wrap') as HTMLElement | null;
-    const isPlainReadout =
-      Boolean(fib) &&
-      !fib?.querySelector(
-        'svg, canvas, button, input, .progress-bar, .bars-wrap, [class*="-track"], [class*="-bar"], [class*="-lane"], [class*="-grid"], [class*="-ring"], [class*="-meter"], [class*="-dot"], [class*="-pip"], [class*="-gauge"], [class*="-wave"], [class*="-dial"]'
-      );
-    if (isPlainReadout) {
+    const stage = el.querySelector('.cell-stage-btn') as HTMLElement | null;
+    const richMediaSelector =
+      'svg, canvas, button, input, .progress-bar, .bars-wrap, [class*="-track"], [class*="-bar"], [class*="-lane"], [class*="-grid"], [class*="-ring"], [class*="-meter"], [class*="-dot"], [class*="-pip"], [class*="-gauge"], [class*="-wave"], [class*="-dial"], .odo-col, .flip-card, .slot-reel';
+    const isPlainFib = Boolean(fib) && !fib?.querySelector(richMediaSelector);
+    const hasInlineMotion = (node: HTMLElement | null) => {
+      if (!node) return false;
+      const styled = node.querySelectorAll<HTMLElement>('[style]');
+      for (let i = 0; i < styled.length; i++) {
+        const s = styled[i].style;
+        if (s.transition || s.animation || s.transform) return true;
+      }
+      return false;
+    };
+    const isPlainStage =
+      Boolean(stage) &&
+      !fib &&
+      !stage?.querySelector(richMediaSelector) &&
+      !hasInlineMotion(stage);
+    if (isPlainFib || isPlainStage) {
       el.dataset.readout = 'true';
     } else {
       delete el.dataset.readout;
@@ -128,10 +141,6 @@ export const SpecimenCell: React.FC<SpecimenCellProps> = ({
           {children}
         </button>
       )}
-
-      <div className="cell-readout-meter" aria-hidden="true">
-        <span className="cell-readout-fill" />
-      </div>
 
       <div className="cell-label">{label}</div>
     </article>

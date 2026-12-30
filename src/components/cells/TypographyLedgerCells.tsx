@@ -55,13 +55,25 @@ export const Cell923XHeightRatio: React.FC = () => {
   const [xh, setXh] = useState(52);
   const onStep = useCallback(() => setXh(p => stepBoundedWalk(p, 42, 64)), []);
   const loop = useAutonomousLoop({ id: 923, interval: [1500, 2350], onStep });
+  const xScale = Number((0.68 + ((xh - 42) / 22) * 0.42).toFixed(3));
 
   return (
     <SpecimenCell id={923} label="X-Height Ratio" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
       <div className="fib-wrap">
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 2, fontWeight: 700, fontFamily: 'var(--font-serif)' }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 3, fontWeight: 700, fontFamily: 'var(--font-serif)' }}>
           <span style={{ fontSize: '1.5rem' }}>H</span>
-          <span style={{ fontSize: `${0.8 + (xh / 100) * 1.1}rem`, color: 'var(--accent)', transition: 'font-size 0.3s ease' }}>x</span>
+          <span
+            style={{
+              display: 'inline-block',
+              fontSize: '1.42rem',
+              color: 'var(--accent)',
+              transformOrigin: 'bottom center',
+              transform: `scale(${xScale})`,
+              transition: `transform ${0.32 * loop.speedMul}s cubic-bezier(0.22, 1, 0.36, 1)`
+            }}
+          >
+            x
+          </span>
         </div>
         <span className="roman-sub">0.{xh} Ratio</span>
       </div>
@@ -79,9 +91,19 @@ export const Cell924LeadingGap: React.FC = () => {
   return (
     <SpecimenCell id={924} label="Leading Line Gap" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
       <div className="fib-wrap" style={{ flexDirection: 'row', gap: 10 }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
           {[0, 1, 2].map(i => (
-            <span key={i} style={{ width: 40, height: 3, borderRadius: 1, background: i === 1 ? 'var(--accent)' : 'var(--ink)' }} />
+            <span
+              key={i}
+              style={{
+                width: 40,
+                height: 3,
+                borderRadius: 1,
+                background: i === 1 ? 'var(--accent)' : 'var(--ink)',
+                transform: `translateY(${(i - 1) * gap}px)`,
+                transition: `transform ${0.32 * loop.speedMul}s cubic-bezier(0.22, 1, 0.36, 1)`
+              }}
+            />
           ))}
         </div>
         <span className="num-main" style={{ fontSize: '1.05rem' }}>10/{lead}</span>

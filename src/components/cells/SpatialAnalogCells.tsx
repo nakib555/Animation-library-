@@ -478,8 +478,8 @@ export const Cell36Particles: React.FC = () => {
 
     cancelAnimationFrame(animIdRef.current);
     const style = getComputedStyle(document.documentElement);
-    const accentColor = style.getPropertyValue('--accent').trim() || '#e03e1a';
-    const inkColor = style.getPropertyValue('--ink').trim() || '#181818';
+    const accentColor = style.getPropertyValue('--accent').trim() || '#c93312';
+    const inkColor = style.getPropertyValue('--ink').trim() || '#141414';
     let frames = 0;
     const frame = () => {
       const cw = cwRef.current;

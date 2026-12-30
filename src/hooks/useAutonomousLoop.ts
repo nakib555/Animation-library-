@@ -4,6 +4,7 @@ import {
   computeAdaptiveFrameStepMs,
   computeBalancedPhaseDelayMs,
   computeInitialVisibleLimit,
+  computeTightLoopInterval,
   randInt
 } from '../utils/numberMotion';
 
@@ -49,7 +50,7 @@ export function useAutonomousLoop({
 
   const isEffectivelyPaused = !globalRunning || cellPaused || isPageHidden || !inViewport;
   const motionScale = isReducedMotion ? 2.2 : 1;
-  const devicePace = colsCount <= 2 ? 1.08 : colsCount <= 4 ? 1.04 : 1;
+  const devicePace = colsCount <= 2 ? 1.02 : 1;
   const frameStepMs = computeAdaptiveFrameStepMs(colsCount, isReducedMotion);
 
   const clearTimer = useCallback(() => {
@@ -63,8 +64,7 @@ export function useAutonomousLoop({
     (customDelay?: number) => {
       clearTimer();
       if (!globalRunning || cellPaused || isPageHidden || !inViewportRef.current || !interval) return;
-      const minIv = Math.max(700, interval[0]);
-      const maxIv = Math.max(minIv + 350, interval[1]);
+      const [minIv, maxIv] = computeTightLoopInterval(interval);
       const delay =
         customDelay ?? Math.round(randInt(minIv, maxIv) * speedMul * motionScale * devicePace);
       timerRef.current = window.setTimeout(() => {
@@ -109,7 +109,7 @@ export function useAutonomousLoop({
       return;
     }
     const startDelay =
-      initialDelay ?? Math.round(computeBalancedPhaseDelayMs(id) * speedMul * motionScale);
+      initialDelay ?? Math.round(computeBalancedPhaseDelayMs(id, 80, 920) * speedMul * motionScale);
     scheduleNext(startDelay);
     return clearTimer;
     // eslint-disable-next-line react-hooks/exhaustive-deps

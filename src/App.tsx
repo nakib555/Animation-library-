@@ -6,29 +6,82 @@ import React from 'react';
 import { SpecimenProvider, useSpecimen } from './context/SpecimenContext';
 import { Sidebar } from './components/Sidebar';
 import { Toolbar } from './components/Toolbar';
-import { SpecimenViewportSlot } from './components/SpecimenViewportSlot';
-import { CELL_REGISTRY } from './data/cellRegistry';
-import { computeInitialVisibleLimit } from './utils/numberMotion';
+import { VirtualizedSpecimenGrid } from './components/VirtualizedSpecimenGrid';
+import { BrandMark } from './components/BrandMark';
+import { PWAInstallButton } from './components/PWAInstallButton';
+import { OfflineIndicator } from './components/OfflineIndicator';
+import { APP_DOCUMENT_NAME, APP_EDITION_LABEL } from './utils/documentMeta';
 
 const SpecimenWorkspace: React.FC = () => {
-  const { filteredEntries, resetFilters, searchQuery, colsCount } = useSpecimen();
-  const initialMountLimit = computeInitialVisibleLimit(colsCount);
+  const {
+    filteredEntries,
+    resetFilters,
+    searchQuery,
+    sidebarCollapsed,
+    setSidebarCollapsed,
+    setSidebarTab,
+    setMobileDrawerOpen
+  } = useSpecimen();
+  const [isScrolled, setIsScrolled] = React.useState(false);
+
+  React.useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const openSearch = () => {
+    setSidebarTab('search');
+    if (window.innerWidth <= 1080) {
+      setMobileDrawerOpen(true);
+    } else if (sidebarCollapsed) {
+      setSidebarCollapsed(false);
+    }
+    window.requestAnimationFrame(() => {
+      const input = document.getElementById('specimen-search-input') as HTMLInputElement | null;
+      input?.focus();
+      input?.select();
+    });
+  };
 
   return (
     <div className="specimen-shell">
       <Sidebar />
 
       <main className="poster">
-        <div className="sticky-top-bar" data-testid="sticky-top-bar">
+        <div
+          className={`sticky-top-bar${isScrolled ? ' is-scrolled' : ''}`}
+          data-testid="sticky-top-bar"
+        >
           <header className="poster-header">
-            <div className="title-block">
-              <h1>1,000 Ways to Change a Number</h1>
-              <div className="subtitle">
-                Number Motion Specimen · Vol. 08 · 1,000 Autonomous Boxes
+            <div className="brand-lockup">
+              <BrandMark size={38} className="header-brand-mark" />
+              <div className="title-block">
+                <h1>{APP_DOCUMENT_NAME}</h1>
+                <p className="subtitle">{APP_EDITION_LABEL}</p>
               </div>
             </div>
+
             <div className="header-right">
-              <span>1,000 independent loops · live &amp; interactive</span>
+              <PWAInstallButton variant="header" />
+              <span className="header-count" aria-live="polite">
+                {filteredEntries.length.toLocaleString()}
+                <span className="header-count-total">
+                  <span className="header-count-sep"> / </span>
+                  1,000
+                </span>
+              </span>
+              <span className="header-divider" aria-hidden="true" />
+              <button
+                type="button"
+                className="header-search-link"
+                onClick={openSearch}
+                aria-label="Search specimens (shortcut: slash)"
+              >
+                <span>Search</span>
+                <kbd className="header-kbd">/</kbd>
+              </button>
             </div>
           </header>
 
@@ -45,28 +98,16 @@ const SpecimenWorkspace: React.FC = () => {
             </button>
           </div>
         ) : (
-          <section className="specimen-grid" id="grid" aria-label="1,000 Number Motion Boxes">
-            {filteredEntries.map((entry, idx) => {
-              const CellComponent = CELL_REGISTRY[entry.id];
-              if (!CellComponent) return null;
-              return (
-                <SpecimenViewportSlot
-                  key={entry.id}
-                  entry={entry}
-                  index={idx}
-                  eagerMount={idx < initialMountLimit}
-                  Component={CellComponent}
-                />
-              );
-            })}
-          </section>
+          <VirtualizedSpecimenGrid />
         )}
 
         <footer className="poster-footer">
-          <span>1,000 autonomous boxes · circular wave theme switching · viewport-optimized</span>
+          <span>{APP_DOCUMENT_NAME} · 1,000 autonomous boxes · circular wave switching</span>
           <span>Click any box to pulse · Press / to search</span>
         </footer>
       </main>
+
+      <OfflineIndicator />
     </div>
   );
 };

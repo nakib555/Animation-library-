@@ -37,9 +37,13 @@ import {
   computeInitialVisibleLimit,
   computeObserverMargin,
   computeSlotObserverMargin,
+  chunkEntriesIntoRows,
+  findRowIndexForCellId,
+  estimateGridRowHeight,
   computeSkeletonWaveDelayMs,
   computeAdaptiveFrameStepMs,
   computeBalancedPhaseDelayMs,
+  computeTightLoopInterval,
   computeSnellAngleDeg,
   computeMalusIntensity,
   computeCarnotEfficiency,
@@ -302,6 +306,27 @@ test('cross-device balanced animation helpers scale visibility, margin, frame ra
   );
   assert.equal(new Set(delays).size, 24);
   delays.forEach(d => assert.ok(d >= 200 && d <= 2200));
+
+  assert.deepEqual(computeTightLoopInterval([650, 750]), [580, 800]);
+  assert.deepEqual(computeTightLoopInterval([1550, 2450]), [713, 1176]);
+  assert.deepEqual(computeTightLoopInterval([3100, 4500]), [1150, 1550]);
+
+  const rows5 = chunkEntriesIntoRows(
+    [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }, { id: 5 }, { id: 6 }, { id: 7 }],
+    5
+  );
+  assert.equal(rows5.length, 2);
+  assert.equal(rows5[0].length, 5);
+  assert.equal(rows5[1].length, 2);
+  assert.equal(findRowIndexForCellId(rows5, 1), 0);
+  assert.equal(findRowIndexForCellId(rows5, 6), 1);
+  assert.equal(findRowIndexForCellId(rows5, 999), -1);
+  assert.deepEqual(chunkEntriesIntoRows([], 5), []);
+
+  assert.deepEqual(estimateGridRowHeight(1440), { cellHeight: 176, gap: 10, rowHeight: 186 });
+  assert.deepEqual(estimateGridRowHeight(1024), { cellHeight: 168, gap: 10, rowHeight: 178 });
+  assert.deepEqual(estimateGridRowHeight(768), { cellHeight: 158, gap: 10, rowHeight: 168 });
+  assert.deepEqual(estimateGridRowHeight(390), { cellHeight: 154, gap: 8, rowHeight: 162 });
 });
 
 test('purposeful motion engines progress smoothly within bounds and follow trajectories', () => {

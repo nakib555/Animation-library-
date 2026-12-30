@@ -447,6 +447,7 @@ export const Cell81Hourglass: React.FC = () => {
           style={{
             width: 38,
             height: 50,
+            transformOrigin: 'center',
             transform: `rotate(${flipDeg}deg)`,
             transition: 'transform calc(0.45s * var(--speed)) cubic-bezier(0.22, 1, 0.36, 1)'
           }}

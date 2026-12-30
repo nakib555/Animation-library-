@@ -425,9 +425,14 @@ export const Cell95Constellation: React.FC = () => {
               key={i}
               cx={cx}
               cy={cy}
-              r={i < stars ? 3.8 : 2.2}
+              r="3.8"
               fill={i < stars ? 'var(--accent)' : 'var(--dot-off)'}
-              style={{ transition: 'r 0.2s ease, fill 0.2s ease' }}
+              style={{
+                transformBox: 'fill-box',
+                transformOrigin: 'center',
+                transform: `scale(${i < stars ? 1 : 0.58})`,
+                transition: `transform ${0.24 * loop.speedMul}s cubic-bezier(0.22, 1, 0.36, 1), fill 0.24s ease`
+              }}
             />
           ))}
         </svg>
@@ -657,9 +662,9 @@ export const Cell100Firework: React.FC = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const style = getComputedStyle(document.documentElement);
-    const accent = style.getPropertyValue('--accent').trim() || '#e03e1a';
-    const accent2 = style.getPropertyValue('--accent-2').trim() || '#c98a12';
-    const green = style.getPropertyValue('--green').trim() || '#168049';
+    const accent = style.getPropertyValue('--accent').trim() || '#c93312';
+    const accent2 = style.getPropertyValue('--accent-2').trim() || '#966206';
+    const green = style.getPropertyValue('--green').trim() || '#147341';
     const palette = [accent, accent2, green];
 
     const cx = canvas.width / 2;

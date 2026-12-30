@@ -452,6 +452,7 @@ export const Cell200Bicentennial: React.FC = () => {
           height="58"
           className="seal-ring-svg"
           style={{
+            transformOrigin: 'center',
             transform: `rotate(${rot}deg)`,
             transition: `transform ${0.65 * loop.speedMul}s cubic-bezier(0.22, 1, 0.36, 1)`
           }}

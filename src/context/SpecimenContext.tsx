@@ -17,9 +17,9 @@ import {
 import {
   computeMaxCircleRadius,
   computeObserverMargin,
-  computeSlotObserverMargin,
   filterSpecimenCatalog
 } from '../utils/numberMotion';
+import { applyDocumentThemeMeta, formatDocumentTitle } from '../utils/documentMeta';
 
 const CATEGORY_NAME_MAP: Readonly<Record<string, string>> = Object.fromEntries(
   SPECIMEN_CATEGORIES.map(c => [c.id, c.name])
@@ -67,14 +67,13 @@ interface SpecimenContextValue {
   mobileDrawerOpen: boolean;
   setMobileDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
   activeJumpId: number | null;
-  pinnedCellId: number | null;
+  jumpRequest: { id: number; key: number } | null;
+  clearJumpRequest: () => void;
   jumpToCell: (id: number, options?: { preserveSearch?: boolean }) => void;
   resetFilters: () => void;
   registerPulseHandler: (id: number, handler: RegisteredCell) => () => void;
   observeCellElement: (id: number, el: HTMLElement | null) => () => void;
   subscribeCellVisibility: (id: number, cb: (visible: boolean) => void) => () => void;
-  observeSlotElement: (id: number, el: HTMLElement | null) => () => void;
-  subscribeSlotVisibility: (id: number, cb: (visible: boolean) => void) => () => void;
   notifyCellStep: (id: number) => void;
   pulseAll: () => void;
 }
@@ -105,7 +104,7 @@ export const SpecimenProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [sidebarTab, setSidebarTab] = useState<SidebarTab>('specimen');
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [activeJumpId, setActiveJumpId] = useState<number | null>(null);
-  const [pinnedCellId, setPinnedCellId] = useState<number | null>(null);
+  const [jumpRequest, setJumpRequest] = useState<{ id: number; key: number } | null>(null);
 
   const [waveOrigin, setWaveOrigin] = useState<WaveOrigin>({
     x: 640,
@@ -137,9 +136,6 @@ export const SpecimenProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const pulseTimersRef = useRef<number[]>([]);
   const waveTimerRef = useRef<number | null>(null);
   const ringTimerRef = useRef<number | null>(null);
-  const jumpTimerRef = useRef<number | null>(null);
-  const jumpRafRef = useRef<number | null>(null);
-  const pinTimerRef = useRef<number | null>(null);
   const themeRef = useRef<SpecimenTheme>('light');
   const activeTransitionRef = useRef<ViewTransitionLike | null>(null);
   const isReducedMotionRef = useRef(isReducedMotion);
@@ -152,14 +148,6 @@ export const SpecimenProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const elToIdRef = useRef<WeakMap<Element, number>>(new WeakMap());
   const visibilityMapRef = useRef<Map<number, boolean>>(new Map());
   const visibilitySubsRef = useRef<Map<number, Set<(visible: boolean) => void>>>(new Map());
-
-  // Dedicated lightweight slot observer for true mount / unload virtualization
-  const slotObserverRef = useRef<IntersectionObserver | null>(null);
-  const slotMarginActiveRef = useRef<string>('');
-  const slotElementsRef = useRef<Map<number, HTMLElement>>(new Map());
-  const slotElToIdRef = useRef<WeakMap<Element, number>>(new WeakMap());
-  const slotVisMapRef = useRef<Map<number, boolean>>(new Map());
-  const slotVisSubsRef = useRef<Map<number, Set<(visible: boolean) => void>>>(new Map());
 
   const setSearchQuery: React.Dispatch<React.SetStateAction<string>> = useCallback(val => {
     setActiveJumpId(null);
@@ -186,7 +174,6 @@ export const SpecimenProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
 
   const observerMargin = computeObserverMargin(colsCount);
-  const slotObserverMargin = computeSlotObserverMargin(colsCount);
 
   const ensureObserver = useCallback(() => {
     if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') {
@@ -264,80 +251,6 @@ export const SpecimenProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
   }, []);
 
-  const ensureSlotObserver = useCallback(() => {
-    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') {
-      return null;
-    }
-    if (!slotObserverRef.current || slotMarginActiveRef.current !== slotObserverMargin) {
-      slotObserverRef.current?.disconnect();
-      slotMarginActiveRef.current = slotObserverMargin;
-      const obs = new IntersectionObserver(
-        entries => {
-          for (const entry of entries) {
-            const id = slotElToIdRef.current.get(entry.target);
-            if (id === undefined) continue;
-            const visible = entry.isIntersecting;
-            const prev = slotVisMapRef.current.get(id);
-            if (prev !== visible) {
-              slotVisMapRef.current.set(id, visible);
-              const subs = slotVisSubsRef.current.get(id);
-              if (subs) {
-                subs.forEach(cb => cb(visible));
-              }
-            }
-          }
-        },
-        { rootMargin: slotObserverMargin, threshold: 0 }
-      );
-      slotObserverRef.current = obs;
-      slotElementsRef.current.forEach(el => obs.observe(el));
-    }
-    return slotObserverRef.current;
-  }, [slotObserverMargin]);
-
-  useEffect(() => {
-    ensureSlotObserver();
-  }, [ensureSlotObserver]);
-
-  const observeSlotElement = useCallback(
-    (id: number, el: HTMLElement | null) => {
-      if (!el) return () => {};
-      const obs = ensureSlotObserver();
-      slotElementsRef.current.set(id, el);
-      slotElToIdRef.current.set(el, id);
-      obs?.observe(el);
-      return () => {
-        slotObserverRef.current?.unobserve(el);
-        slotElementsRef.current.delete(id);
-        slotElToIdRef.current.delete(el);
-        slotVisMapRef.current.delete(id);
-      };
-    },
-    [ensureSlotObserver]
-  );
-
-  const subscribeSlotVisibility = useCallback((id: number, cb: (visible: boolean) => void) => {
-    let set = slotVisSubsRef.current.get(id);
-    if (!set) {
-      set = new Set();
-      slotVisSubsRef.current.set(id, set);
-    }
-    set.add(cb);
-    const known = slotVisMapRef.current.get(id);
-    if (known !== undefined) {
-      cb(known);
-    }
-    return () => {
-      const currentSet = slotVisSubsRef.current.get(id);
-      if (currentSet) {
-        currentSet.delete(cb);
-        if (currentSet.size === 0) {
-          slotVisSubsRef.current.delete(id);
-        }
-      }
-    };
-  }, []);
-
   const setSpeedMul = useCallback((speed: SpeedMultiplier) => {
     setSpeedMulState(speed);
   }, []);
@@ -346,7 +259,11 @@ export const SpecimenProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setSearchQueryState('');
     setSelectedCategoryState('all');
     setActiveJumpId(null);
-    setPinnedCellId(null);
+    setJumpRequest(null);
+  }, []);
+
+  const clearJumpRequest = useCallback(() => {
+    setJumpRequest(null);
   }, []);
 
   const jumpToCell = useCallback((id: number, options?: { preserveSearch?: boolean }) => {
@@ -355,52 +272,8 @@ export const SpecimenProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
     setSelectedCategoryState('all');
     setActiveJumpId(id);
-    setPinnedCellId(id);
+    setJumpRequest(prev => ({ id, key: (prev?.key ?? 0) + 1 }));
     setMobileDrawerOpen(false);
-    if (jumpTimerRef.current !== null) window.clearTimeout(jumpTimerRef.current);
-    if (jumpRafRef.current !== null) window.cancelAnimationFrame(jumpRafRef.current);
-    if (pinTimerRef.current !== null) window.clearTimeout(pinTimerRef.current);
-
-    jumpTimerRef.current = window.setTimeout(() => {
-      const slotEl = document.querySelector(`[data-specimen-id="${id}"]`) as HTMLElement | null;
-      const key = String(id).padStart(2, '0');
-      const fallbackEl = document.querySelector(`[data-testid="cell-${key}"]`) as HTMLElement | null;
-      const targetEl = slotEl ?? fallbackEl;
-      if (!targetEl) return;
-
-      // Pass 1: instant scroll near target so row heights settle around the jumped slot
-      targetEl.scrollIntoView({ behavior: 'auto', block: 'center' });
-
-      // Pass 2: refine position cleanly below sticky top bar after layout settles
-      jumpRafRef.current = window.requestAnimationFrame(() => {
-        const stickyBar = document.querySelector('.sticky-top-bar') as HTMLElement | null;
-        const stickyH = stickyBar ? stickyBar.getBoundingClientRect().height : 84;
-        const rect = targetEl.getBoundingClientRect();
-        const availableCenter = stickyH + (window.innerHeight - stickyH) * 0.45;
-        const cellCenter = rect.top + rect.height * 0.5;
-        const delta = cellCenter - availableCenter;
-
-        if (Math.abs(delta) > 12) {
-          window.scrollBy({ top: delta, behavior: 'auto' });
-        }
-
-        const liveCard =
-          (targetEl.querySelector('.cell') as HTMLElement | null) ?? fallbackEl ?? targetEl;
-        if (liveCard && typeof liveCard.animate === 'function') {
-          liveCard.animate(
-            [
-              { boxShadow: '0 0 0 3px var(--accent)', transform: 'scale(1.02)' },
-              { boxShadow: 'var(--cell-shadow)', transform: 'scale(1)' }
-            ],
-            { duration: 860, easing: 'ease-out' }
-          );
-        }
-      });
-
-      pinTimerRef.current = window.setTimeout(() => {
-        setPinnedCellId(curr => (curr === id ? null : curr));
-      }, 1500);
-    }, 65);
   }, []);
 
   const setTheme = useCallback(
@@ -440,7 +313,7 @@ export const SpecimenProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
       const applyThemeState = () => {
         flushSync(() => {
-          document.documentElement.setAttribute('data-theme', nextTheme);
+          applyDocumentThemeMeta(nextTheme);
           setThemeState(nextTheme);
           setWaveOrigin(prev => ({
             x: ox,
@@ -542,8 +415,16 @@ export const SpecimenProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
+    applyDocumentThemeMeta(theme);
   }, [theme]);
+
+  useEffect(() => {
+    document.title = formatDocumentTitle({
+      selectedCategory,
+      categoryName: CATEGORY_NAME_MAP[selectedCategory],
+      searchQuery
+    });
+  }, [selectedCategory, searchQuery]);
 
   useEffect(() => {
     document.documentElement.style.setProperty('--speed', String(speedMul));
@@ -679,16 +560,11 @@ export const SpecimenProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       pulseTimersRef.current.forEach(t => window.clearTimeout(t));
       if (waveTimerRef.current !== null) window.clearTimeout(waveTimerRef.current);
       if (ringTimerRef.current !== null) window.clearTimeout(ringTimerRef.current);
-      if (jumpTimerRef.current !== null) window.clearTimeout(jumpTimerRef.current);
-      if (jumpRafRef.current !== null) window.cancelAnimationFrame(jumpRafRef.current);
-      if (pinTimerRef.current !== null) window.clearTimeout(pinTimerRef.current);
       activeTransitionRef.current?.skipTransition();
       activeTransitionRef.current = null;
       document.documentElement.classList.remove('is-theme-vt', 'is-theme-waving');
       observerRef.current?.disconnect();
       observerRef.current = null;
-      slotObserverRef.current?.disconnect();
-      slotObserverRef.current = null;
     };
   }, []);
 
@@ -719,14 +595,13 @@ export const SpecimenProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         mobileDrawerOpen,
         setMobileDrawerOpen,
         activeJumpId,
-        pinnedCellId,
+        jumpRequest,
+        clearJumpRequest,
         jumpToCell,
         resetFilters,
         registerPulseHandler,
         observeCellElement,
         subscribeCellVisibility,
-        observeSlotElement,
-        subscribeSlotVisibility,
         notifyCellStep,
         pulseAll
       }}
@@ -753,7 +628,6 @@ export const SpecimenProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
 const noopUnsubscribe = () => {};
 const noopRegister = () => noopUnsubscribe;
-const noopObserve = () => noopUnsubscribe;
 const alwaysVisibleSubscribe = (_id: number, cb: (visible: boolean) => void) => {
   cb(true);
   return noopUnsubscribe;
@@ -761,31 +635,23 @@ const alwaysVisibleSubscribe = (_id: number, cb: (visible: boolean) => void) => 
 
 function animateReadoutCell(el: HTMLElement | undefined | null) {
   if (!el || el.dataset.readout !== 'true' || typeof el.animate !== 'function') return;
-  const fib = el.querySelector('.fib-wrap') as HTMLElement | null;
-  if (!fib) return;
+  const host =
+    (el.querySelector('.fib-wrap') as HTMLElement | null) ??
+    (el.querySelector('.cell-stage-btn') as HTMLElement | null);
+  if (!host) return;
 
   const numEl =
-    (fib.querySelector('.num-main, .gauge-val') as HTMLElement | null) ??
-    (fib.firstElementChild as HTMLElement | null);
+    (host.querySelector('.num-main, .gauge-val') as HTMLElement | null) ??
+    (host.firstElementChild as HTMLElement | null);
   if (numEl && typeof numEl.animate === 'function') {
+    numEl.getAnimations?.().forEach(anim => anim.cancel());
     numEl.animate(
       [
-        { transform: 'translateY(6px) scale(0.94)', opacity: 0.58 },
-        { transform: 'translateY(-1px) scale(1.03)', opacity: 1, offset: 0.65 },
+        { transform: 'translateY(5px) scale(0.95)', opacity: 0.62 },
+        { transform: 'translateY(-1px) scale(1.03)', opacity: 1, offset: 0.62 },
         { transform: 'translateY(0) scale(1)', opacity: 1 }
       ],
-      { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
-    );
-  }
-
-  const bar = el.querySelector('.cell-readout-fill') as HTMLElement | null;
-  if (bar && typeof bar.animate === 'function') {
-    bar.animate(
-      [
-        { transform: 'scaleX(0)', opacity: 0.92 },
-        { transform: 'scaleX(1)', opacity: 0.22 }
-      ],
-      { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      { duration: 360, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
     );
   }
 }
@@ -822,8 +688,6 @@ export const SpecimenPreviewScope: React.FC<{ children: React.ReactNode }> = ({ 
       registerPulseHandler: noopRegister,
       observeCellElement: observePreviewEl,
       subscribeCellVisibility: alwaysVisibleSubscribe,
-      observeSlotElement: noopObserve,
-      subscribeSlotVisibility: noopObserve,
       notifyCellStep: notifyPreviewStep
     }),
     [parent, observePreviewEl, notifyPreviewStep]

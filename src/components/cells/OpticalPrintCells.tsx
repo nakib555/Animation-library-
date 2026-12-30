@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import {
   SpecimenCell } from '../SpecimenCell';
 import { useAutonomousLoop } from '../../hooks/useAutonomousLoop';
@@ -20,8 +20,8 @@ export const Cell201Anaglyph: React.FC = () => {
   return (
     <SpecimenCell id={201} label="Anaglyph 3D" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
       <div style={{ position: 'relative', display: 'grid', placeItems: 'center', width: 88, height: 48 }}>
-        <span className="num-main" style={{ position: 'absolute', color: '#06b6d4', opacity: 0.72, transform: `translate(${-shift}px, -1px)` }} aria-hidden="true">{val}</span>
-        <span className="num-main" style={{ position: 'absolute', color: '#ef4444', opacity: 0.72, transform: `translate(${shift}px, 1px)` }} aria-hidden="true">{val}</span>
+        <span className="num-main" style={{ position: 'absolute', color: '#06b6d4', opacity: 0.72, transform: `translate(${-shift}px, -1px)`, transition: `transform ${0.32 * loop.speedMul}s cubic-bezier(0.22, 1, 0.36, 1)` }} aria-hidden="true">{val}</span>
+        <span className="num-main" style={{ position: 'absolute', color: '#ef4444', opacity: 0.72, transform: `translate(${shift}px, 1px)`, transition: `transform ${0.32 * loop.speedMul}s cubic-bezier(0.22, 1, 0.36, 1)` }} aria-hidden="true">{val}</span>
         <span className="num-main" style={{ position: 'relative' }}>{val}</span>
       </div>
     </SpecimenCell>
@@ -57,10 +57,18 @@ export const Cell202Guilloche: React.FC = () => {
 export const Cell203TicketStub: React.FC = () => {
   const [num, setNum] = useState(407);
   const [torn, setTorn] = useState(false);
+  const timerRef = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+  }, []);
   const onStep = useCallback(() => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     setTorn(true);
     setNum(p => p + randInt(1, 5));
-    window.setTimeout(() => setTorn(false), 320);
+    timerRef.current = window.setTimeout(() => {
+      setTorn(false);
+      timerRef.current = null;
+    }, 320);
   }, []);
   const loop = useAutonomousLoop({ id: 203, interval: [1850, 2900], onStep });
 
@@ -82,10 +90,18 @@ export const Cell203TicketStub: React.FC = () => {
 export const Cell204FlipbookCorner: React.FC = () => {
   const [page, setPage] = useState(14);
   const [curl, setCurl] = useState(false);
+  const timerRef = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+  }, []);
   const onStep = useCallback(() => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     setCurl(true);
     setPage(p => (p >= 48 ? 1 : p + 1));
-    window.setTimeout(() => setCurl(false), 260);
+    timerRef.current = window.setTimeout(() => {
+      setCurl(false);
+      timerRef.current = null;
+    }, 260);
   }, []);
   const loop = useAutonomousLoop({ id: 204, interval: [1200, 1950], onStep });
 
@@ -114,6 +130,7 @@ export const Cell204FlipbookCorner: React.FC = () => {
 export const Cell205SlitScan: React.FC = () => {
   const [val, setVal] = useState(64);
   const [slitX, setSlitX] = useState(18);
+  const clipId = `clip-205-${useId().replace(/:/g, '')}`;
   const onStep = useCallback(() => {
     setVal(p => stepBoundedWalk(p, 10, 99));
     setSlitX(p => (p > 55 ? 14 : p + 16));
@@ -124,13 +141,36 @@ export const Cell205SlitScan: React.FC = () => {
     <SpecimenCell id={205} label="Slit-Scan Band" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
       <svg viewBox="0 0 92 52" width="88" height="50" aria-hidden="true">
         <defs>
-          <clipPath id="clip-205">
-            <rect x={slitX} y="4" width="24" height="44" rx="3" />
+          <clipPath id={clipId}>
+            <rect
+              x="0"
+              y="4"
+              width="24"
+              height="44"
+              rx="3"
+              style={{
+                transform: `translateX(${slitX}px)`,
+                transition: `transform ${0.38 * loop.speedMul}s cubic-bezier(0.22, 1, 0.36, 1)`
+              }}
+            />
           </clipPath>
         </defs>
         <text x="46" y="34" textAnchor="middle" fontSize="24" fontWeight="800" fill="var(--line)">{val}</text>
-        <rect x={slitX} y="4" width="24" height="44" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.2" />
-        <text x="46" y="34" textAnchor="middle" fontSize="24" fontWeight="800" fill="var(--accent)" clipPath="url(#clip-205)">{val}</text>
+        <rect
+          x="0"
+          y="4"
+          width="24"
+          height="44"
+          rx="3"
+          fill="var(--accent-soft)"
+          stroke="var(--accent)"
+          strokeWidth="1.2"
+          style={{
+            transform: `translateX(${slitX}px)`,
+            transition: `transform ${0.38 * loop.speedMul}s cubic-bezier(0.22, 1, 0.36, 1)`
+          }}
+        />
+        <text x="46" y="34" textAnchor="middle" fontSize="24" fontWeight="800" fill="var(--accent)" clipPath={`url(#${clipId})`}>{val}</text>
       </svg>
     </SpecimenCell>
   );
@@ -184,10 +224,26 @@ export const Cell208Trilon: React.FC = () => {
 
   return (
     <SpecimenCell id={208} label="Trilon Louver" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div style={{ display: 'inline-flex', gap: 3 }}>
+      <div style={{ display: 'inline-flex', gap: 4, perspective: 260 }}>
         {String(faces[face]).split('').map((d, i) => (
-          <div key={i} style={{ width: 22, height: 38, borderRadius: 4, background: 'var(--track)', border: '1px solid var(--cell-border)', display: 'grid', placeItems: 'center', fontWeight: 800, color: i === 1 ? 'var(--accent)' : 'var(--ink)', transform: `rotateY(${face * 120}deg)`, transition: `transform ${0.45 * loop.speedMul}s ease` }}>
-            <span style={{ transform: `rotateY(${-face * 120}deg)`, display: 'inline-block' }}>{d}</span>
+          <div
+            key={`${i}-${face}`}
+            style={{
+              width: 22,
+              height: 38,
+              borderRadius: 4,
+              background: 'var(--track)',
+              border: '1px solid var(--cell-border)',
+              display: 'grid',
+              placeItems: 'center',
+              fontWeight: 800,
+              color: i === 1 ? 'var(--accent)' : 'var(--ink)',
+              transform: `rotateX(${face % 2 === 0 ? 0 : 360}deg)`,
+              transition: `transform ${0.42 * loop.speedMul}s cubic-bezier(0.22, 1, 0.36, 1) ${i * 55}ms`,
+              backfaceVisibility: 'visible'
+            }}
+          >
+            {d}
           </div>
         ))}
       </div>
@@ -198,17 +254,28 @@ export const Cell208Trilon: React.FC = () => {
 /* ==================== 209. FOIL EMBOSS ==================== */
 export const Cell209FoilEmboss: React.FC = () => {
   const [val, setVal] = useState(75);
-  const [gleam, setGleam] = useState(20);
+  const [gleam, setGleam] = useState(false);
   const onStep = useCallback(() => {
     setVal(p => stepBoundedWalk(p, 15, 95));
-    setGleam(p => (p > 75 ? 15 : 85));
+    setGleam(g => !g);
   }, []);
   const loop = useAutonomousLoop({ id: 209, interval: [1950, 3000], onStep });
 
   return (
     <SpecimenCell id={209} label="Foil Emboss" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
-      <div style={{ padding: '8px 16px', borderRadius: 10, border: '1.5px solid var(--accent-2)', background: `linear-gradient(125deg, var(--track) ${gleam - 25}%, rgba(234,179,8,0.38) ${gleam}%, var(--track) ${gleam + 25}%)`, transition: 'background 0.45s ease' }}>
-        <span style={{ fontFamily: 'var(--font-serif)', fontSize: '1.65rem', fontWeight: 700, color: 'var(--ink)', textShadow: '0 1px 0 rgba(255,255,255,0.4)' }}>{val}</span>
+      <div style={{ position: 'relative', padding: '8px 16px', borderRadius: 10, border: '1.5px solid var(--accent-2)', background: 'var(--track)', overflow: 'hidden' }}>
+        <span
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background: 'linear-gradient(115deg, transparent 22%, rgba(234,179,8,0.44) 50%, transparent 78%)',
+            transform: `translateX(${gleam ? '100%' : '-100%'})`,
+            transition: `transform ${0.65 * loop.speedMul}s cubic-bezier(0.22, 1, 0.36, 1)`,
+            pointerEvents: 'none'
+          }}
+        />
+        <span style={{ position: 'relative', fontFamily: 'var(--font-serif)', fontSize: '1.65rem', fontWeight: 700, color: 'var(--ink)', textShadow: '0 1px 0 rgba(255,255,255,0.3)' }}>{val}</span>
       </div>
     </SpecimenCell>
   );
@@ -219,12 +286,38 @@ export const Cell210InkCapillary: React.FC = () => {
   const [drops, setDrops] = useState(4);
   const onStep = useCallback(() => setDrops(p => (p >= 9 ? 1 : p + 1)), []);
   const loop = useAutonomousLoop({ id: 210, interval: [1650, 2600], onStep });
+  const ringScale = Number(((8 + drops * 2.1) / 20).toFixed(3));
+  const coreScale = Number(((5 + drops * 1.1) / 14).toFixed(3));
 
   return (
     <SpecimenCell id={210} label="Ink Capillary" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
       <svg viewBox="0 0 80 60" width="76" height="56" aria-hidden="true">
-        <circle cx="40" cy="30" r={8 + drops * 2.1} fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1" style={{ transition: 'r 0.35s ease' }} />
-        <circle cx="40" cy="30" r={5 + drops * 1.1} fill="var(--ink)" />
+        <circle
+          cx="40"
+          cy="30"
+          r="20"
+          fill="var(--accent-soft)"
+          stroke="var(--accent)"
+          strokeWidth="1"
+          style={{
+            transformBox: 'fill-box',
+            transformOrigin: 'center',
+            transform: `scale(${ringScale})`,
+            transition: `transform ${0.38 * loop.speedMul}s cubic-bezier(0.22, 1, 0.36, 1)`
+          }}
+        />
+        <circle
+          cx="40"
+          cy="30"
+          r="14"
+          fill="var(--ink)"
+          style={{
+            transformBox: 'fill-box',
+            transformOrigin: 'center',
+            transform: `scale(${coreScale})`,
+            transition: `transform ${0.38 * loop.speedMul}s cubic-bezier(0.22, 1, 0.36, 1)`
+          }}
+        />
         <text x="40" y="34" textAnchor="middle" fontSize="11" fontWeight="800" fill="var(--cell-bg)">{drops}</text>
       </svg>
     </SpecimenCell>
@@ -327,10 +420,18 @@ export const Cell215Palindrome: React.FC = () => {
 export const Cell216TypeSlugArm: React.FC = () => {
   const [key, setKey] = useState(9);
   const [striking, setStriking] = useState(false);
+  const timerRef = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+  }, []);
   const onStep = useCallback(() => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     setStriking(true);
     setKey(p => (p + 1) % 10);
-    window.setTimeout(() => setStriking(false), 220);
+    timerRef.current = window.setTimeout(() => {
+      setStriking(false);
+      timerRef.current = null;
+    }, 220);
   }, []);
   const loop = useAutonomousLoop({ id: 216, interval: [1550, 2450], onStep });
 
@@ -338,7 +439,15 @@ export const Cell216TypeSlugArm: React.FC = () => {
     <SpecimenCell id={216} label="Type Slug Arm" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
       <svg viewBox="0 0 80 56" width="76" height="52" aria-hidden="true">
         <line x1="12" y1="16" x2="68" y2="16" stroke="var(--ink)" strokeWidth="2" />
-        <line x1="40" y1="52" x2={striking ? 40 : 22} y2={striking ? 20 : 42} stroke="var(--accent)" strokeWidth="2.5" strokeLinecap="round" style={{ transition: 'all 0.16s ease' }} />
+        <g
+          style={{
+            transformOrigin: '40px 52px',
+            transform: `rotate(${striking ? 0 : -56}deg)`,
+            transition: `transform ${0.18 * loop.speedMul}s cubic-bezier(0.22, 1, 0.36, 1)`
+          }}
+        >
+          <line x1="40" y1="52" x2="40" y2="20" stroke="var(--accent)" strokeWidth="2.5" strokeLinecap="round" />
+        </g>
         <text x="40" y="13" textAnchor="middle" fontSize="13" fontWeight="800" fill="var(--ink)">{key}</text>
       </svg>
     </SpecimenCell>
@@ -373,10 +482,18 @@ export const Cell217MarqueeBulbs: React.FC = () => {
 export const Cell218LaserEtch: React.FC = () => {
   const [val, setVal] = useState(88);
   const [dash, setDash] = useState(0);
+  const timerRef = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+  }, []);
   const onStep = useCallback(() => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     setDash(140);
     setVal(p => stepBoundedWalk(p, 10, 99));
-    window.setTimeout(() => setDash(0), 60);
+    timerRef.current = window.setTimeout(() => {
+      setDash(0);
+      timerRef.current = null;
+    }, 60);
   }, []);
   const loop = useAutonomousLoop({ id: 218, interval: [2000, 3100], onStep });
 
@@ -442,8 +559,28 @@ export const Cell221Metaball: React.FC = () => {
   return (
     <SpecimenCell id={221} label="Metaball Merge" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
       <svg viewBox="0 0 84 44" width="80" height="42" aria-hidden="true">
-        <circle cx={merged ? 38 : 24} cy="22" r="14" fill="var(--accent)" opacity="0.85" style={{ transition: 'cx 0.4s ease' }} />
-        <circle cx={merged ? 46 : 60} cy="22" r="14" fill="var(--ink)" opacity="0.85" style={{ transition: 'cx 0.4s ease' }} />
+        <circle
+          cx="24"
+          cy="22"
+          r="14"
+          fill="var(--accent)"
+          opacity="0.85"
+          style={{
+            transform: `translateX(${merged ? 14 : 0}px)`,
+            transition: `transform ${0.42 * loop.speedMul}s cubic-bezier(0.22, 1, 0.36, 1)`
+          }}
+        />
+        <circle
+          cx="60"
+          cy="22"
+          r="14"
+          fill="var(--ink)"
+          opacity="0.85"
+          style={{
+            transform: `translateX(${merged ? -14 : 0}px)`,
+            transition: `transform ${0.42 * loop.speedMul}s cubic-bezier(0.22, 1, 0.36, 1)`
+          }}
+        />
         <text x="42" y="26" textAnchor="middle" fontSize="11" fontWeight="800" fill="#fff">{val}</text>
       </svg>
     </SpecimenCell>
@@ -508,6 +645,7 @@ export const Cell224AsciiBlock: React.FC = () => {
 export const Cell225OrbitalTextpath: React.FC = () => {
   const [num, setNum] = useState(12);
   const [rot, setRot] = useState(0);
+  const pathId = `path-225-${useId().replace(/:/g, '')}`;
   const onStep = useCallback(() => {
     setNum(p => (p >= 99 ? 10 : p + 7));
     setRot(r => r + 40);
@@ -518,11 +656,11 @@ export const Cell225OrbitalTextpath: React.FC = () => {
     <SpecimenCell id={225} label="Orbital Textpath" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
       <svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">
         <defs>
-          <path id="path-225" d="M 40,40 m -26,0 a 26,26 0 1,1 52,0 a 26,26 0 1,1 -52,0" />
+          <path id={pathId} d="M 40,40 m -26,0 a 26,26 0 1,1 52,0 a 26,26 0 1,1 -52,0" />
         </defs>
         <g style={{ transform: `rotate(${rot}deg)`, transformOrigin: '40px 40px', transition: `transform ${0.55 * loop.speedMul}s ease` }}>
           <text fontSize="8.5" fontWeight="700" fill="var(--muted)" letterSpacing="2">
-            <textPath href="#path-225">{`${num} · ${num} · ${num} · ${num} ·`}</textPath>
+            <textPath href={`#${pathId}`}>{`${num} · ${num} · ${num} · ${num} ·`}</textPath>
           </text>
         </g>
         <text x="40" y="45" textAnchor="middle" fontSize="15" fontWeight="800" fill="var(--ink)">{num}</text>
@@ -568,12 +706,24 @@ export const Cell228OpticalLoupe: React.FC = () => {
   const [mag, setMag] = useState(4);
   const onStep = useCallback(() => setMag(p => (p >= 8 ? 2 : p + 2)), []);
   const loop = useAutonomousLoop({ id: 228, interval: [1850, 2900], onStep });
+  const scale = Number((0.72 + (mag / 8) * 0.42).toFixed(3));
 
   return (
     <SpecimenCell id={228} label="Optical Loupe" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
       <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-        <div style={{ width: 42, height: 42, borderRadius: '50%', border: '2.5px solid var(--ink)', background: 'var(--accent-soft)', display: 'grid', placeItems: 'center', fontWeight: 800, fontSize: `${0.75 + mag * 0.08}rem`, color: 'var(--accent)', transition: 'font-size 0.3s ease' }}>
-          {mag}×
+        <div style={{ width: 46, height: 46, borderRadius: '50%', border: '2.5px solid var(--ink)', background: 'var(--accent-soft)', display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
+          <span
+            style={{
+              display: 'inline-block',
+              fontWeight: 800,
+              fontSize: '1.05rem',
+              color: 'var(--accent)',
+              transform: `scale(${scale})`,
+              transition: `transform ${0.32 * loop.speedMul}s cubic-bezier(0.22, 1, 0.36, 1)`
+            }}
+          >
+            {mag}×
+          </span>
         </div>
       </div>
     </SpecimenCell>

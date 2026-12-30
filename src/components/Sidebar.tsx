@@ -7,6 +7,8 @@ import {
 } from '../data/specimenCatalog';
 import { SidebarTab, TOTAL_CELLS, useSpecimen } from '../context/SpecimenContext';
 import { SidebarPreviewGrid } from './SidebarPreviewGrid';
+import { BrandMark } from './BrandMark';
+import { PWAInstallButton } from './PWAInstallButton';
 
 const QUICK_RANGES = [
   { label: '001', targetId: 1 },
@@ -162,10 +164,13 @@ export const Sidebar: React.FC = () => {
       >
         <div className="sidebar-head">
           <div className="sidebar-brand">
-            <span className="sidebar-title">Specimen Index</span>
-            <span className="sidebar-count" data-testid="sidebar-match-count">
-              {filteredEntries.length} / {TOTAL_CELLS}
-            </span>
+            <BrandMark size={28} className="sidebar-brand-mark" />
+            <div className="sidebar-brand-text">
+              <span className="sidebar-title">1,000 Ways</span>
+              <span className="sidebar-count" data-testid="sidebar-match-count">
+                Specimen Index · {filteredEntries.length} / {TOTAL_CELLS}
+              </span>
+            </div>
           </div>
 
           <button
@@ -415,6 +420,8 @@ export const Sidebar: React.FC = () => {
             onPickExample={handlePickExample}
           />
         </div>
+
+        <PWAInstallButton variant="sidebar" />
       </aside>
     </>
   );

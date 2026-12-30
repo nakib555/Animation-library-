@@ -458,6 +458,49 @@ export function computeSlotObserverMargin(colsCount: number): string {
   return '120px 0px';
 }
 
+export function chunkEntriesIntoRows<T>(
+  items: readonly T[],
+  colsCount: number
+): T[][] {
+  const safeCols = Math.max(1, Math.floor(colsCount));
+  if (items.length === 0) return [];
+  const rows: T[][] = [];
+  for (let i = 0; i < items.length; i += safeCols) {
+    rows.push(items.slice(i, i + safeCols));
+  }
+  return rows;
+}
+
+export function findRowIndexForCellId(
+  rows: ReadonlyArray<ReadonlyArray<{ id: number }>>,
+  cellId: number
+): number {
+  for (let r = 0; r < rows.length; r++) {
+    const row = rows[r];
+    for (let c = 0; c < row.length; c++) {
+      if (row[c].id === cellId) return r;
+    }
+  }
+  return -1;
+}
+
+export function estimateGridRowHeight(viewportWidth: number): {
+  cellHeight: number;
+  gap: number;
+  rowHeight: number;
+} {
+  if (viewportWidth <= 540) {
+    return { cellHeight: 154, gap: 8, rowHeight: 162 };
+  }
+  if (viewportWidth <= 768) {
+    return { cellHeight: 158, gap: 10, rowHeight: 168 };
+  }
+  if (viewportWidth <= 1080) {
+    return { cellHeight: 168, gap: 10, rowHeight: 178 };
+  }
+  return { cellHeight: 176, gap: 10, rowHeight: 186 };
+}
+
 export function computeSkeletonWaveDelayMs(
   index: number,
   colsCount: number,
@@ -492,6 +535,16 @@ export function computeBalancedPhaseDelayMs(
   const slotWidth = span / 24;
   const jitter = Math.max(0, Math.min(0.95, jitterFn())) * slotWidth * 0.72;
   return Math.round(minDelay + bucket * slotWidth + jitter);
+}
+
+export function computeTightLoopInterval(
+  interval: [number, number]
+): [number, number] {
+  const rawMin = Math.max(0, interval[0]);
+  const rawMax = Math.max(rawMin, interval[1]);
+  const minIv = Math.min(1150, Math.max(580, Math.round(rawMin * 0.46)));
+  const maxIv = Math.min(1550, Math.max(minIv + 220, Math.round(rawMax * 0.48)));
+  return [minIv, maxIv];
 }
 
 /* ==================== PURPOSEFUL MOTION ENGINES ==================== */

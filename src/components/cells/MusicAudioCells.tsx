@@ -498,7 +498,20 @@ export const Cell254ConeExcursion: React.FC = () => {
     <SpecimenCell id={254} label="Cone Excursion" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
       <div className="fib-wrap">
         <svg viewBox="0 0 60 44" width="56" height="40" aria-hidden="true">
-          <circle cx="30" cy="22" r={10 + mm * 0.4} fill="none" stroke="var(--accent)" strokeWidth="2" style={{ transition: 'r 0.2s ease' }} />
+          <circle
+            cx="30"
+            cy="22"
+            r="19"
+            fill="none"
+            stroke="var(--accent)"
+            strokeWidth="2"
+            style={{
+              transformBox: 'fill-box',
+              transformOrigin: 'center',
+              transform: `scale(${((10 + mm * 0.4) / 19).toFixed(3)})`,
+              transition: `transform ${0.22 * loop.speedMul}s cubic-bezier(0.22, 1, 0.36, 1)`
+            }}
+          />
           <circle cx="30" cy="22" r="7" fill="var(--ink)" />
         </svg>
         <span className="gauge-val">{mm} mm</span>
@@ -519,7 +532,15 @@ export const Cell255TonearmTrack: React.FC = () => {
         <svg viewBox="0 0 72 46" width="68" height="42" aria-hidden="true">
           <circle cx="28" cy="24" r="18" fill="var(--dark-card)" stroke="var(--line)" strokeWidth="1.5" />
           <circle cx="28" cy="24" r="5" fill="var(--accent)" />
-          <line x1="62" y1="8" x2={44 - trk * 1.1} y2="30" stroke="var(--ink)" strokeWidth="2.4" strokeLinecap="round" style={{ transition: 'x2 0.3s ease' }} />
+          <g
+            style={{
+              transformOrigin: '62px 8px',
+              transform: `rotate(${(trk - 1) * 3.2}deg)`,
+              transition: `transform ${0.32 * loop.speedMul}s cubic-bezier(0.22, 1, 0.36, 1)`
+            }}
+          >
+            <line x1="62" y1="8" x2="44" y2="30" stroke="var(--ink)" strokeWidth="2.4" strokeLinecap="round" />
+          </g>
         </svg>
         <span className="roman-sub">Track 0{trk}</span>
       </div>

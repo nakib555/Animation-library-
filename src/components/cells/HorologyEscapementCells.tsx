@@ -285,8 +285,34 @@ export const Cell574BreguetOvercoil: React.FC = () => {
     <SpecimenCell id={574} label="Breguet Overcoil" paused={loop.cellPaused} flashKey={loop.flashKey} onTogglePause={loop.togglePause} onTrigger={() => loop.trigger(true)}>
       <div className="fib-wrap" style={{ flexDirection: 'row', gap: 10 }}>
         <svg viewBox="0 0 42 42" width="38" height="38" aria-hidden="true">
-          <circle cx="21" cy="21" r={expand ? 15 : 11} fill="none" stroke="var(--accent)" strokeWidth="1.5" style={{ transition: 'r 0.45s ease' }} />
-          <circle cx="21" cy="21" r={expand ? 9 : 6} fill="none" stroke="var(--ink)" strokeWidth="1.5" style={{ transition: 'r 0.45s ease' }} />
+          <circle
+            cx="21"
+            cy="21"
+            r="15"
+            fill="none"
+            stroke="var(--accent)"
+            strokeWidth="1.5"
+            style={{
+              transformBox: 'fill-box',
+              transformOrigin: 'center',
+              transform: `scale(${expand ? 1 : 0.73})`,
+              transition: `transform ${0.45 * loop.speedMul}s cubic-bezier(0.22, 1, 0.36, 1)`
+            }}
+          />
+          <circle
+            cx="21"
+            cy="21"
+            r="9"
+            fill="none"
+            stroke="var(--ink)"
+            strokeWidth="1.5"
+            style={{
+              transformBox: 'fill-box',
+              transformOrigin: 'center',
+              transform: `scale(${expand ? 1 : 0.67})`,
+              transition: `transform ${0.45 * loop.speedMul}s cubic-bezier(0.22, 1, 0.36, 1)`
+            }}
+          />
         </svg>
         <span className="gauge-val">{amp}°</span>
       </div>

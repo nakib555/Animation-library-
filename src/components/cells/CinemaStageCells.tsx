@@ -55,7 +55,18 @@ export const Cell743LensFStop: React.FC = () => {
       <div className="fib-wrap" style={{ flexDirection: 'row', gap: 10 }}>
         <svg viewBox="0 0 38 38" width="34" height="34" aria-hidden="true">
           <circle cx="19" cy="19" r="16" fill="var(--dark-card)" />
-          <circle cx="19" cy="19" r={rHole} fill="var(--cell-bg)" style={{ transition: 'r 0.3s ease' }} />
+          <circle
+            cx="19"
+            cy="19"
+            r="14"
+            fill="var(--cell-bg)"
+            style={{
+              transformBox: 'fill-box',
+              transformOrigin: 'center',
+              transform: `scale(${(rHole / 14).toFixed(3)})`,
+              transition: `transform ${0.3 * loop.speedMul}s cubic-bezier(0.22, 1, 0.36, 1)`
+            }}
+          />
         </svg>
         <span className="num-main" style={{ fontSize: '1.12rem' }}>ƒ/{stops[idx]}</span>
       </div>

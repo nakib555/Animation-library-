@@ -259,11 +259,16 @@ export const Cell132DecibelArc: React.FC = () => {
           <circle
             cx="27"
             cy="27"
-            r={coneR}
+            r="19"
             fill="none"
             stroke="var(--accent)"
             strokeWidth="2.5"
-            style={{ transition: 'r 0.25s ease' }}
+            style={{
+              transformBox: 'fill-box',
+              transformOrigin: 'center',
+              transform: `scale(${(coneR / 19).toFixed(3)})`,
+              transition: `transform ${0.25 * loop.speedMul}s cubic-bezier(0.22, 1, 0.36, 1)`
+            }}
           />
           <circle cx="27" cy="27" r="5" fill="var(--accent-2)" />
         </svg>

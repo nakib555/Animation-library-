@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useId, useState } from 'react';
 import {
   SpecimenCell } from '../SpecimenCell';
 import { useAutonomousLoop } from '../../hooks/useAutonomousLoop';
@@ -17,6 +17,7 @@ export const Cell176MoonPhase: React.FC = () => {
   }, []);
 
   const loop = useAutonomousLoop({ id: 176, interval: [1850, 2900], onStep });
+  const maskId = `moon-mask-${useId().replace(/:/g, '')}`;
   const offset = ((day - 14) / 14) * 20;
 
   return (
@@ -31,13 +32,22 @@ export const Cell176MoonPhase: React.FC = () => {
       <div className="fib-wrap">
         <svg viewBox="0 0 60 60" width="48" height="48" aria-hidden="true">
           <defs>
-            <mask id="moon-mask-176">
+            <mask id={maskId}>
               <circle cx="30" cy="30" r="18" fill="white" />
-              <circle cx={30 + offset} cy="30" r="17" fill="black" />
+              <circle
+                cx="30"
+                cy="30"
+                r="17"
+                fill="black"
+                style={{
+                  transform: `translateX(${offset}px)`,
+                  transition: `transform ${0.48 * loop.speedMul}s cubic-bezier(0.22, 1, 0.36, 1)`
+                }}
+              />
             </mask>
           </defs>
           <circle cx="30" cy="30" r="18" fill="var(--track)" />
-          <circle cx="30" cy="30" r="18" fill="var(--accent-2)" mask="url(#moon-mask-176)" />
+          <circle cx="30" cy="30" r="18" fill="var(--accent-2)" mask={`url(#${maskId})`} />
         </svg>
         <span className="gauge-val">Day {day}</span>
       </div>
